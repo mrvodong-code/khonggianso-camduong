@@ -625,14 +625,13 @@
 
 <div class="fade" id="fade"></div>
 <div class="loading" id="loading">
-  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm" muted autoplay playsinline preload="auto"></video>
+  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=15" muted autoplay playsinline preload="auto"></video>
   <div class="intro-scrim"></div>
   <div class="intro-head">
     <div class="load-eyebrow">Đảng ủy Phường Cam Đường</div>
     <b>Không gian số Phường Cam Đường</b>
   </div>
   <div class="intro-ctrl">
-    <button class="intro-btn" id="btnIntroMute" type="button" title="Bật / tắt âm thanh video">🔇 Bật âm</button>
     <button class="intro-btn skip" id="btnIntroSkip" type="button" hidden>Vào bản đồ ⏭</button>
   </div>
   <div class="intro-foot">
@@ -641,7 +640,7 @@
   </div>
 </div>
 <script type="text/plain" id="__INTRO_VID"></script>
-<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid'),m=document.getElementById('btnIntroMute');if(!v)return;var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}if(m){m.onclick=function(){v.muted=!v.muted;m.textContent=v.muted?'🔇 Bật âm':'🔊 Tắt âm';if(!v.muted)v.play().catch(function(){});};}})();</script>
+<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
 
 <aside class="dir-drawer" id="dirDrawer" aria-label="Danh sách 21 địa điểm tại Phường Cam Đường">
   <div class="dir-head">
@@ -864,16 +863,23 @@
         <div class="adm-row" style="margin-top:8px">
           <div class="adm-field"><label for="admLat">Vĩ độ (Lat)</label><input id="admLat" type="number" step="0.00001"></div>
           <div class="adm-field"><label for="admLon">Kinh độ (Lon)</label><input id="admLon" type="number" step="0.00001"></div>
-          <div class="adm-field"><label for="admUnitBgm">Nhạc nền riêng cho phòng này</label>
+          <div class="adm-field"><label for="admUnitBgm">Âm thanh / Nhạc nền riêng cho phòng này</label>
             <select id="admUnitBgm">
-              <option value="">Tự động phân bổ theo từng phòng (mặc định)</option>
+              <option value="">Tự động phân bổ theo nhạc nền chung (mặc định)</option>
               <option value="dodua">Bài hát 1 · Đêm nghe hát đò đưa nhớ Bác</option>
               <option value="hcm">Bài hát 2 · Hồ Chí Minh đẹp nhất tên người</option>
               <option value="mo">Bài hát 3 · Em mơ gặp Bác Hồ</option>
+              <option value="__unit_audio__">🎙 Bài giới thiệu / Tệp âm thanh riêng của phòng này</option>
+              <option value="silent">🔇 Tắt âm thanh mặc định trong phòng này</option>
             </select>
           </div>
+          <div class="adm-field"><label for="admUnitAudioFile">Tệp giới thiệu / bài hát riêng (.mp3/.m4a)</label><input id="admUnitAudioFile" type="file" accept="audio/*"><small id="admUnitAudioCur" style="color:#146c43;font-size:11.5px;margin-top:2px"></small></div>
           <div class="adm-field" style="align-self:end"><button class="adm-btn" id="admPickMap" type="button">📍 Chọn vị trí trực tiếp trên bản đồ</button></div>
         </div>
+        <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font:600 12.5px var(--body);color:#0b6837;cursor:pointer">
+          <input id="admUnitAudioOnly" type="checkbox" checked style="width:auto">
+          <span>Chỉ phòng này nghe được bài hát / âm thanh đã chọn (mặc định khi vào đúng phòng mới phát)</span>
+        </label>
         <div class="adm-actions" style="margin-top:12px">
           <button class="adm-btn prim" id="admSaveUnit" type="button">💾 Lưu &amp; Áp dụng ngay</button>
           <button class="adm-btn" id="admGoUnit" type="button">🏛 Vào xem phòng đơn vị này</button>
@@ -1082,6 +1088,13 @@
           </div>
           <div class="adm-row">
             <div class="adm-field"><label for="admBgmFile">Tải lên tệp nhạc MP3/M4A riêng (tùy chọn)</label><input id="admBgmFile" type="file" accept="audio/*"></div>
+            <div class="adm-field" style="align-self:end">
+              <label style="display:flex;align-items:center;gap:7px;font:600 12.5px var(--body);color:#0b6837;cursor:pointer">
+                <input id="admBgmOnlyUnit" type="checkbox" style="width:auto">
+                <span>🔒 Chỉ phòng được chọn mới nghe được bài hát này (mặc định riêng phòng)</span>
+              </label>
+            </div>
+            <div class="adm-field" id="admBgmOnlyPidWrap" hidden><label for="admBgmOnlyPid">Chọn phòng được nghe bài hát này</label><select id="admBgmOnlyPid"></select></div>
             <div class="adm-actions" style="align-self:end">
               <button class="adm-btn prim" id="admSaveBgmBtn" type="button">🎵 Lưu &amp; Nghe thử</button>
               <span id="admBgmMsg" style="font-size:12.5px;color:#146c43;font-weight:600"></span>
@@ -6626,7 +6639,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
     updateAudioUi();
   }
 
-  // ---------- Nhạc nền không gian trưng bày (mỗi phòng một bài hát có lời dịu nhẹ khác nhau) ----------
+  // ---------- Nhạc nền & Âm thanh giới thiệu riêng từng không gian trưng bày ----------
   const CafeBgm = (() => {
     const TRACK_ASSETS = {
       dodua: 'audio/bgm-dodua.mp4',
@@ -6637,18 +6650,44 @@ vec3 potGlazeLin = diffuseColor.rgb;
     let enabled = true, trackMode = 'per_room', volume = 0.14, playing = false, ducked = false;
     let curSongKey = 'dodua', unlockArmed = false, customAudioUrl = '', curRoomId = '';
     let bgmEl = null, curSrcKey = '', fadeTimer = 0;
+    let curPlaceRef = null, curRoomExclusive = false, curIsUnitSpeech = false, roomMuted = false;
+
+    function getActivePlaceObj(place) {
+      return place || curPlaceRef || (typeof activePlace !== 'undefined' ? activePlace : null);
+    }
 
     function pickRoomTrack(place) {
-      const p = place || (typeof activePlace !== 'undefined' ? activePlace : null);
+      const p = getActivePlaceObj(place);
       if (p && p.bgmTrack && TRACK_ASSETS[p.bgmTrack]) return p.bgmTrack;
       const idx = p ? Math.max(0, PLACES.findIndex(x => x.id === p.id)) : 0;
       return TRACK_ORDER[idx % TRACK_ORDER.length];
     }
 
-    function getActiveUrl() {
-      if (trackMode === 'custom' && customAudioUrl) return customAudioUrl;
+    function resolveRoomSpec(place) {
+      const p = getActivePlaceObj(place);
+      if (p) {
+        if (p.bgmTrack === 'silent') {
+          return {url: '', tag: 'silent:' + p.id, exclusive: true, isSpeech: false, label: 'Tắt âm'};
+        }
+        if (p.bgmTrack === '__unit_audio__' && p.unitAudioUrl) {
+          const resolved = p.unitAudioUrl.startsWith('data:') ? p.unitAudioUrl : asset(p.unitAudioUrl);
+          return {url: resolved, tag: 'unit:' + p.id + ':' + (p.unitAudioUrl.slice(0, 64)), exclusive: true, isSpeech: true, label: p.unitAudioLabel || 'Bài giới thiệu'};
+        }
+        if (p.unitAudioExclusive && p.bgmTrack && TRACK_ASSETS[p.bgmTrack]) {
+          return {url: asset(TRACK_ASSETS[p.bgmTrack]), tag: 'ex:' + p.id + ':' + p.bgmTrack, exclusive: true, isSpeech: false, label: 'Bài hát phòng'};
+        }
+      }
+      if (trackMode === 'custom' && customAudioUrl) {
+        return {url: customAudioUrl, tag: 'global:custom:' + customAudioUrl.slice(0, 48), exclusive: false, isSpeech: false, label: 'Nhạc nền'};
+      }
       const key = TRACK_ASSETS[trackMode] ? trackMode : curSongKey;
-      return asset(TRACK_ASSETS[key] || TRACK_ASSETS.dodua);
+      return {url: asset(TRACK_ASSETS[key] || TRACK_ASSETS.dodua), tag: 'global:' + key, exclusive: false, isSpeech: false, label: 'Nhạc nền'};
+    }
+
+    function isActivePlaying() {
+      if (!playing) return false;
+      if (curRoomExclusive) return !roomMuted;
+      return enabled;
     }
 
     function ensureAudioEl() {
@@ -6658,14 +6697,26 @@ vec3 potGlazeLin = diffuseColor.rgb;
       bgmEl.playsInline = true;
       bgmEl.volume = 0;
       bgmEl.addEventListener('ended', () => {
-        if (!playing || !enabled) return;
+        if (!isActivePlaying()) return;
+        if (curIsUnitSpeech) {
+          // Kết thúc bài giới thiệu: dừng êm, khách có thể bấm nút để nghe lại nếu muốn
+          roomMuted = true;
+          syncGain(true);
+          updateUi();
+          return;
+        }
+        if (curRoomExclusive) {
+          bgmEl.currentTime = 0;
+          bgmEl.play().catch(() => armUnlock());
+          return;
+        }
         if (trackMode === 'mix' || trackMode === 'per_room') {
           const i = TRACK_ORDER.indexOf(curSongKey);
           curSongKey = TRACK_ORDER[(i + 1) % TRACK_ORDER.length];
         }
-        const nextUrl = getActiveUrl();
-        if (nextUrl) {
-          if (bgmEl.src !== nextUrl) bgmEl.src = nextUrl;
+        const spec = resolveRoomSpec();
+        if (spec.url) {
+          if (bgmEl.src !== spec.url) bgmEl.src = spec.url;
           bgmEl.currentTime = 0;
           bgmEl.play().catch(() => armUnlock());
         }
@@ -6675,17 +6726,19 @@ vec3 potGlazeLin = diffuseColor.rgb;
     }
 
     function targetGain() {
-      if (!playing || !enabled) return 0;
+      if (!isActivePlaying()) return 0;
+      if (curIsUnitSpeech) return ducked ? 0.16 : 0.88;
       return ducked ? Math.min(0.022, volume * 0.16) : volume;
     }
 
     function syncGain(immediate = false) {
       if (!bgmEl) return;
+      const active = isActivePlaying();
       const gVal = Math.max(0, Math.min(1, targetGain()));
       clearInterval(fadeTimer);
       if (immediate) {
         bgmEl.volume = gVal;
-        if (gVal <= 0.001 && (!playing || !enabled)) { try { bgmEl.pause(); } catch (e) {} }
+        if (gVal <= 0.001 && !active) { try { bgmEl.pause(); } catch (e) {} }
         return;
       }
       fadeTimer = setInterval(() => {
@@ -6695,7 +6748,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
         if (Math.abs(diff) < 0.006) {
           bgmEl.volume = gVal;
           clearInterval(fadeTimer);
-          if (gVal <= 0.001 && (!playing || !enabled)) { try { bgmEl.pause(); } catch (e) {} }
+          if (gVal <= 0.001 && !active) { try { bgmEl.pause(); } catch (e) {} }
         } else {
           bgmEl.volume = Math.max(0, Math.min(1, cur + diff * 0.25));
         }
@@ -6705,17 +6758,20 @@ vec3 potGlazeLin = diffuseColor.rgb;
     function updateUi() {
       const b = $('btnCafeMusic');
       if (!b) return;
-      b.hidden = (mode !== 'room');
-      b.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-      b.dataset.track = trackMode === 'custom' ? 'custom' : (TRACK_ASSETS[trackMode] ? trackMode : curSongKey);
+      const p = getActivePlaceObj();
+      const silentRoom = p && p.bgmTrack === 'silent';
+      b.hidden = (mode !== 'room') || !!silentRoom;
+      const on = isActivePlaying();
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.dataset.track = curIsUnitSpeech ? 'unit_intro' : (trackMode === 'custom' ? 'custom' : (TRACK_ASSETS[trackMode] ? trackMode : curSongKey));
       b.dataset.trackMode = trackMode;
-      b.title = 'Bật / tắt nhạc nền phòng trưng bày';
-      if (!enabled) {
-        setBtnUi(b, 'volOff', 'Tắt nhạc');
+      b.title = curIsUnitSpeech ? 'Bật / tắt bài giới thiệu phòng này' : 'Bật / tắt nhạc nền phòng trưng bày';
+      if (!on) {
+        setBtnUi(b, 'volOff', curIsUnitSpeech ? 'Tắt giới thiệu' : 'Tắt nhạc');
       } else if (ducked) {
-        setBtnUi(b, 'musicLow', 'Nhạc (êm)');
+        setBtnUi(b, 'musicLow', curIsUnitSpeech ? 'Giới thiệu (êm)' : 'Nhạc (êm)');
       } else {
-        setBtnUi(b, 'music', 'Nhạc nền');
+        setBtnUi(b, 'music', curIsUnitSpeech ? 'Bài giới thiệu' : 'Nhạc nền');
       }
     }
 
@@ -6723,7 +6779,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       if (unlockArmed) return;
       unlockArmed = true;
       const resumeFn = () => {
-        if (!playing || !enabled || !bgmEl) return;
+        if (!isActivePlaying() || !bgmEl || !bgmEl.src) return;
         if (bgmEl.paused) {
           bgmEl.play().then(() => syncGain()).catch(() => {});
         }
@@ -6734,34 +6790,59 @@ vec3 potGlazeLin = diffuseColor.rgb;
     return {
       start(place) {
         playing = true;
-        const targetId = (place && place.id) || (typeof activePlace !== 'undefined' && activePlace ? activePlace.id : '');
+        if (place) curPlaceRef = place;
+        const p = getActivePlaceObj(place);
+        const targetId = (p && p.id) || '';
+        const switchedRoom = targetId !== curRoomId;
+        if (switchedRoom) {
+          curRoomId = targetId;
+          roomMuted = false;
+        }
         if (trackMode === 'per_room') {
-          if (place || targetId !== curRoomId) {
-            curRoomId = targetId;
-            curSongKey = pickRoomTrack(place);
-          }
+          if (place || switchedRoom) curSongKey = pickRoomTrack(p);
         } else if (trackMode !== 'mix' && trackMode !== 'custom') {
           curSongKey = trackMode;
         }
+        const spec = resolveRoomSpec(p);
+        curRoomExclusive = !!spec.exclusive;
+        curIsUnitSpeech = !!spec.isSpeech;
         const el = ensureAudioEl();
-        const url = getActiveUrl();
-        const tag = `${trackMode}:${trackMode === 'custom' ? 'custom' : curSongKey}`;
-        if (url && (curSrcKey !== tag || !el.src)) {
-          curSrcKey = tag;
-          el.src = url;
+        if (!spec.url) {
+          try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {}
+          curSrcKey = spec.tag;
+          updateUi();
+          return;
         }
-        if (enabled && el.src) {
+        if (curSrcKey !== spec.tag || !el.src) {
+          curSrcKey = spec.tag;
+          el.src = spec.url;
+          el.currentTime = 0;
+        }
+        if (isActivePlaying()) {
           el.play().catch(() => armUnlock());
         }
-        syncGain();
+        syncGain(curIsUnitSpeech);
         updateUi();
       },
       stop() {
+        const wasSpeech = curIsUnitSpeech || curRoomExclusive;
         playing = false;
-        syncGain();
+        roomMuted = false;
+        if (wasSpeech && bgmEl) {
+          try { bgmEl.pause(); bgmEl.currentTime = 0; } catch (e) {}
+        }
+        syncGain(wasSpeech);
         updateUi();
       },
       toggle() {
+        if (curRoomExclusive) {
+          roomMuted = !roomMuted;
+          if (!roomMuted && mode === 'room') {
+            if (bgmEl && bgmEl.ended) bgmEl.currentTime = 0;
+            this.start();
+          } else { syncGain(true); updateUi(); }
+          return;
+        }
         enabled = !enabled;
         if (enabled && mode === 'room') this.start();
         else { syncGain(); updateUi(); }
@@ -6783,7 +6864,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
         if (typeof cfg.volume === 'number') volume = THREE.MathUtils.clamp(cfg.volume, 0.01, 0.40);
         if (cfg.customUrl !== undefined) { customAudioUrl = cfg.customUrl || ''; curSrcKey = ''; }
         if (mode === 'room') {
-          if (enabled) this.start();
+          if (isActivePlaying()) this.start();
           else { syncGain(); updateUi(); }
         } else {
           updateUi();
@@ -8524,6 +8605,9 @@ vec3 potGlazeLin = diffuseColor.rgb;
       }
       if (Array.isArray(ov.extraPlants)) p.extraPlants = ov.extraPlants;
       if (ov.bgmTrack !== undefined) p.bgmTrack = ov.bgmTrack;
+      if (ov.unitAudioUrl !== undefined) p.unitAudioUrl = ov.unitAudioUrl;
+      if (ov.unitAudioExclusive !== undefined) p.unitAudioExclusive = ov.unitAudioExclusive;
+      if (ov.unitAudioLabel !== undefined) p.unitAudioLabel = ov.unitAudioLabel;
       if (ov.customTexts) p.customTexts = Object.assign({}, p.customTexts || {}, ov.customTexts);
       syncPinCardForPlace(p);
     });
@@ -8541,7 +8625,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
   }
   function populateAdminSelects(selId) {
     const opts = PLACES.map(p => `<option value="${p.id}">${p.num || ''} ${p.name}</option>`).join('');
-    ['admUnitSel', 'admPhotoUnitSel', 'admVideoUnitSel', 'admPlantUnitSel', 'admTextUnitSel'].forEach(id => {
+    ['admUnitSel', 'admPhotoUnitSel', 'admVideoUnitSel', 'admPlantUnitSel', 'admTextUnitSel', 'admBgmOnlyPid'].forEach(id => {
       const el = $(id); if (!el) return;
       el.innerHTML = opts;
       if (selId && PLACES.some(p => p.id === selId)) el.value = selId;
@@ -8559,6 +8643,9 @@ vec3 potGlazeLin = diffuseColor.rgb;
     $('admLat').value = p.lat;
     $('admLon').value = p.lon;
     if ($('admUnitBgm')) $('admUnitBgm').value = p.bgmTrack || '';
+    if ($('admUnitAudioOnly')) $('admUnitAudioOnly').checked = (p.unitAudioExclusive !== undefined) ? !!p.unitAudioExclusive : !!(p.bgmTrack && p.bgmTrack !== '');
+    if ($('admUnitAudioFile')) $('admUnitAudioFile').value = '';
+    if ($('admUnitAudioCur')) $('admUnitAudioCur').textContent = p.unitAudioUrl ? (p.unitAudioLabel || 'Đã gắn âm thanh riêng cho phòng này') : '';
     $('admUnitMsg').textContent = '';
   }
   let editingPhotoState = null, clearPhotoArmTimer = 0;
@@ -8788,6 +8875,10 @@ vec3 potGlazeLin = diffuseColor.rgb;
     const pct = Math.round((b.volume || 0.14) * 100);
     $('admBgmVol').value = String(pct);
     $('admBgmVolLbl').textContent = pct + '%';
+    if ($('admBgmOnlyUnit')) {
+      $('admBgmOnlyUnit').checked = false;
+      if ($('admBgmOnlyPidWrap')) $('admBgmOnlyPidWrap').hidden = true;
+    }
     $('admBgmMsg').textContent = '';
   }
   function renderAdminStats() {
@@ -9012,11 +9103,21 @@ vec3 potGlazeLin = diffuseColor.rgb;
     const layoutStyle = $('admLayout').value;
     const lat = parseFloat($('admLat').value) || 22.41;
     const lon = parseFloat($('admLon').value) || 104.03;
-    const bgmTrack = $('admUnitBgm') ? $('admUnitBgm').value : '';
+    let bgmTrack = $('admUnitBgm') ? $('admUnitBgm').value : '';
+    const unitAudioOnly = $('admUnitAudioOnly') ? $('admUnitAudioOnly').checked : true;
+    let unitAudioUrl = undefined, unitAudioLabel = undefined;
+    const unitAudioFile = $('admUnitAudioFile') && $('admUnitAudioFile').files && $('admUnitAudioFile').files[0];
+    if (unitAudioFile) {
+      unitAudioUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(unitAudioFile); });
+      unitAudioLabel = unitAudioFile.name.replace(/\.[^.]+$/, '').slice(0, 48);
+      bgmTrack = '__unit_audio__';
+      if ($('admUnitBgm')) $('admUnitBgm').value = '__unit_audio__';
+    }
     if (adminNewMode) {
       const nid = 'custom-' + Date.now();
       const num = String(PLACES.length + 1).padStart(2, '0');
-      const cp = {id: nid, num, name, shortName: name, category: cat, tier: 'featured', modelName, lat, lon, layoutStyle, bgmTrack, photos: [], videos: []};
+      const cp = {id: nid, num, name, shortName: name, category: cat, tier: 'featured', modelName, lat, lon, layoutStyle, bgmTrack, unitAudioExclusive: unitAudioOnly, photos: [], videos: []};
+      if (unitAudioUrl !== undefined) { cp.unitAudioUrl = unitAudioUrl; cp.unitAudioLabel = unitAudioLabel; }
       adminState.customPlaces.push(cp);
       applyAdminToMemory({customPlaces: [cp], overrides: {}});
       adminNewMode = false;
@@ -9024,12 +9125,16 @@ vec3 potGlazeLin = diffuseColor.rgb;
       selectPlace(nid, true);
     } else {
       const pid = $('admUnitSel').value;
-      adminState.overrides[pid] = Object.assign(adminState.overrides[pid] || {}, {name, category: cat, modelName, lat, lon, layoutStyle, bgmTrack});
+      const patch = {name, category: cat, modelName, lat, lon, layoutStyle, bgmTrack, unitAudioExclusive: unitAudioOnly};
+      if (unitAudioUrl !== undefined) { patch.unitAudioUrl = unitAudioUrl; patch.unitAudioLabel = unitAudioLabel; }
+      adminState.overrides[pid] = Object.assign(adminState.overrides[pid] || {}, patch);
       applyAdminToMemory({overrides: {[pid]: adminState.overrides[pid]}});
       if (mode === 'room' && activePlace && activePlace.id === pid) CafeBgm.start(activePlace);
       const cp = adminState.customPlaces.find(x => x.id === pid);
-      if (cp) Object.assign(cp, {name, category: cat, modelName, lat, lon, layoutStyle});
+      if (cp) Object.assign(cp, {name, category: cat, modelName, lat, lon, layoutStyle, bgmTrack, unitAudioExclusive: unitAudioOnly});
       selectPlace(pid, false);
+      if ($('admUnitAudioFile')) $('admUnitAudioFile').value = '';
+      if ($('admUnitAudioCur') && unitAudioLabel) $('admUnitAudioCur').textContent = unitAudioLabel;
     }
     await saveAdminState();
     renderDirectory();
@@ -9172,15 +9277,49 @@ vec3 potGlazeLin = diffuseColor.rgb;
     $('admIntroMsg').textContent = '✓ Đã khôi phục nội dung Giới thiệu mặc định!';
   };
   $('admBgmVol').oninput = () => { $('admBgmVolLbl').textContent = $('admBgmVol').value + '%'; };
+  if ($('admBgmOnlyUnit')) $('admBgmOnlyUnit').onchange = () => {
+    if ($('admBgmOnlyPidWrap')) $('admBgmOnlyPidWrap').hidden = !$('admBgmOnlyUnit').checked;
+  };
   $('admSaveBgmBtn').onclick = async () => {
     const enabled = $('admBgmEnabled').value === '1';
     const track = $('admBgmTrack').value;
     const volume = (parseFloat($('admBgmVol').value) || 14) / 100;
+    const onlyUnit = !!($('admBgmOnlyUnit') && $('admBgmOnlyUnit').checked);
+    const targetPid = ($('admBgmOnlyPid') && $('admBgmOnlyPid').value) || (activePlace && activePlace.id) || PLACES[0].id;
     let customUrl = (adminState.bgm && adminState.bgm.customUrl) || '';
     const f = $('admBgmFile').files && $('admBgmFile').files[0];
+    let uploadedDataUrl = '';
     if (f) {
-      customUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+      uploadedDataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
     }
+    if (onlyUnit && targetPid) {
+      adminState.overrides = adminState.overrides || {};
+      const curOv = adminState.overrides[targetPid] || {};
+      let patch = {unitAudioExclusive: true};
+      if (!enabled) {
+        patch.bgmTrack = 'silent';
+      } else if (f || track === 'custom') {
+        const audioSrc = uploadedDataUrl || customUrl || (PLACES.find(x => x.id === targetPid) || {}).unitAudioUrl || '';
+        if (!audioSrc) { $('admBgmMsg').textContent = '⚠ Vui lòng chọn tệp nhạc/âm thanh tải lên cho phòng này.'; return; }
+        patch.bgmTrack = '__unit_audio__';
+        patch.unitAudioUrl = audioSrc;
+        if (f) patch.unitAudioLabel = f.name.replace(/\.[^.]+$/, '').slice(0, 48);
+      } else if (track === 'dodua' || track === 'hcm' || track === 'mo') {
+        patch.bgmTrack = track;
+      } else {
+        patch.bgmTrack = '';
+        patch.unitAudioExclusive = false;
+      }
+      adminState.overrides[targetPid] = Object.assign(curOv, patch);
+      applyAdminToMemory({overrides: {[targetPid]: adminState.overrides[targetPid]}});
+      if (mode === 'room' && activePlace && activePlace.id === targetPid) CafeBgm.start(activePlace);
+      if ($('admBgmFile')) $('admBgmFile').value = '';
+      await saveAdminState();
+      const targetName = (PLACES.find(x => x.id === targetPid) || {}).name || targetPid;
+      $('admBgmMsg').textContent = `✓ Chỉ phòng "${targetName}" nghe bài hát đã chọn!`;
+      return;
+    }
+    if (uploadedDataUrl) customUrl = uploadedDataUrl;
     adminState.bgm = {enabled, track, volume, customUrl};
     CafeBgm.configure(adminState.bgm);
     if (enabled) CafeBgm.start();

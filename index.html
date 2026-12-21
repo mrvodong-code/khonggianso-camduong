@@ -7203,7 +7203,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
 
     const photoExhibits = [];
     if (place.photos && place.photos.length > 0) {
-      const list = place.photos.slice(0, 10);
+      const list = place.photos.slice(0, 11);
       const imgs = await Promise.all(list.map(ph => loadImg(ph.src)));
       if (token !== roomBuildToken) return;
       list.forEach((ph, i) => {

@@ -182,6 +182,10 @@
   .dir-chip{border:1px solid #96dcb5;background:#fff;color:#0d5c32;border-radius:999px;padding:5px 10px;font:600 12px var(--body);cursor:pointer;transition:all .15s}
   .dir-chip[aria-pressed="true"]{background:linear-gradient(135deg,#0d7d42,#189c54);color:#fff;border-color:#0d7d42}
   .dir-list{flex:1;overflow-y:auto;padding:12px 18px;display:grid;gap:10px;align-content:start}
+  .dir-foot{padding:10px 18px 2px;border-top:1px solid #bdebd0;background:#eefcf3;display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto}
+  .dir-admin-btn{display:inline-flex;align-items:center;gap:6px;width:100%;justify-content:center;padding:8px 12px;border-radius:10px;border:1px solid #96dcb5;background:#fff;color:#0b5e32;font:600 13px var(--body);cursor:pointer;transition:background .15s,border-color .15s}
+  .dir-admin-btn:hover{background:#dffaea;border-color:#159852}
+  .dir-admin-btn .ico{width:15px;height:15px}
   .dir-item{display:grid;grid-template-columns:56px 1fr;gap:10px;background:#fff;border:1px solid #afe6c7;border-radius:12px;
     padding:9px;cursor:pointer;transition:border-color .15s,box-shadow .15s;text-align:left}
   .dir-item:hover{border-color:#159852;box-shadow:0 4px 12px rgba(12,110,56,.12)}
@@ -581,7 +585,6 @@
   <div class="title" id="tBox"><img class="title-logo" id="tLogo" alt="" hidden><div class="title-text"><h1 id="tTitle">Không gian Văn hóa Hồ Chí Minh</h1><p id="tSub">Phường Cam Đường, tỉnh Lào Cai</p></div></div>
   <div class="bar-actions" id="barActions">
     <button class="btn" id="btnMobMenu" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Mở danh mục tiện ích"><svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span class="btn-lbl">Menu</span></button>
-    <button class="btn" id="btnIntro" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="btn-lbl">Giới thiệu</span></button>
     <button class="btn" id="btnDir" type="button"><svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span class="btn-lbl">Danh sách</span></button>
     <button class="btn" id="btnWard" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span class="btn-lbl">Toàn phường</span></button>
     <button class="btn" id="btnSchool" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="btn-lbl">Điểm chọn</span></button>
@@ -625,7 +628,7 @@
 
 <div class="fade" id="fade"></div>
 <div class="loading" id="loading">
-  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=15" muted autoplay playsinline preload="auto"></video>
+  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=16" muted autoplay playsinline preload="auto"></video>
   <div class="intro-scrim"></div>
   <div class="intro-head">
     <div class="load-eyebrow">Đảng ủy Phường Cam Đường</div>
@@ -657,6 +660,9 @@
     </div>
   </div>
   <div class="dir-list" id="dirList"></div>
+  <div class="dir-foot">
+    <button class="dir-admin-btn" id="btnDirAdmin" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Quản trị thông tin</span></button>
+  </div>
 </aside>
 
 <aside class="drawer" id="drawer" aria-label="Thông tin không gian">
@@ -5988,6 +5994,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
     }
   }
 
+  let cachedMintWallTex = null;
   function buildRoomShell(place, exhibits) {
     clearShellGroup();
     const th = UNIT_THEMES[place.id] || DEFAULT_THEME;
@@ -6007,7 +6014,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       outerFrameMat.needsUpdate = true;
     }
 
-    const mintWallTex = (() => {
+    const mintWallTex = cachedMintWallTex || (cachedMintWallTex = (() => {
       const wc = document.createElement('canvas'); wc.width = 1024; wc.height = 512;
       const wg = wc.getContext('2d');
       const gr = wg.createLinearGradient(0, 0, 0, 512);
@@ -6045,8 +6052,10 @@ vec3 potGlazeLin = diffuseColor.rgb;
       wg.beginPath(); wg.moveTo(0, 474); wg.bezierCurveTo(340, 456, 720, 488, 1024, 462); wg.lineTo(1024, 512); wg.lineTo(0, 512); wg.closePath(); wg.fill();
       wg.strokeStyle = 'rgba(238, 218, 78, .55)'; wg.lineWidth = 3;
       wg.beginPath(); wg.moveTo(0, 448); wg.bezierCurveTo(360, 466, 680, 412, 1024, 438); wg.stroke();
-      return canvasTex(wc);
-    })();
+      const tx = canvasTex(wc);
+      tx.userData = Object.assign(tx.userData || {}, {shared: true});
+      return tx;
+    })());
     const wallMat = std(th.wall || 0xf4fff8, {map: mintWallTex, roughness: .84, emissive: 0xdff9e7, emissiveMap: mintWallTex, emissiveIntensity: .14});
     const dadoMat = std(th.dado, {roughness: .50, metalness: .08});
     const accentMat = std(th.accent, {roughness: .60, metalness: .10});
@@ -7266,29 +7275,77 @@ vec3 potGlazeLin = diffuseColor.rgb;
     }));
   }
 
+  const TREE_CYCLE_L = ['ficus', 'topiary', 'palm', 'palmTall', 'monstera', 'bonsai', 'tropical', 'garden'];
+  const FLW_CYCLE_L  = ['lotus', 'sunflower'];
+  const normPlantKey = k => (k === 'hydrangea' ? 'lotusBloom' : (PLANT_GLBS[k] ? k : 'ficus'));
+  function getNeededPlantsForPlace(place) {
+    const th = UNIT_THEMES[(place && place.id) || ''] || DEFAULT_THEME;
+    const rIdxL = Math.max(0, PLACES.findIndex(x => place && x.id === place.id));
+    return [
+      'lotus',
+      'sunflower',
+      ...(th.plants || []).map(normPlantKey),
+      TREE_CYCLE_L[(rIdxL + 3) % TREE_CYCLE_L.length],
+      FLW_CYCLE_L[(rIdxL + 2) % FLW_CYCLE_L.length],
+      ...((place && place.extraPlants || []).map(ep => normPlantKey(ep.kind || 'ficus')))
+    ];
+  }
+  const warmedPlaceIds = new Set();
+  function warmPlaceAssets(place) {
+    if (!place || !hasGalleryRoom(place)) return;
+    ensureRoomBaseAssets(place);
+    ensurePlantModels(getNeededPlantsForPlace(place));
+    if (warmedPlaceIds.has(place.id)) return;
+    warmedPlaceIds.add(place.id);
+    if (place.logo && !logoImgs.has(place.id)) loadImg(place.logo).then(im => { if (im) logoImgs.set(place.id, im); });
+    (place.photos || []).slice(0, 13).forEach(ph => { if (ph && ph.src) loadImg(ph.src); });
+  }
+  let prewarmStarted = false;
+  function prewarmRoomAssets() {
+    if (prewarmStarted) return;
+    prewarmStarted = true;
+    const firstP = activePlace || PLACES[0];
+    setTimeout(async () => {
+      try {
+        warmPlaceAssets(firstP);
+        await ensureRoomBaseAssets(firstP);
+        await ensurePlantModels(getNeededPlantsForPlace(firstP));
+      } catch (e) {}
+      const extraKinds = ['ficus', 'bonsai', 'palm', 'monstera', 'garden', 'topiary', 'tropical', 'palmTall', 'orchid', 'roses', 'tulips', 'lotusBloom'];
+      for (let i = 0; i < extraKinds.length; i += 2) {
+        const batch = extraKinds.slice(i, i + 2);
+        await new Promise(r => setTimeout(r, 90));
+        await ensurePlantModels(batch).catch(() => {});
+      }
+    }, 250);
+  }
+
   async function buildRoomForPlace(place, force = false) {
     if (!hasGalleryRoom(place)) return;
     if (!force && builtRoomId === place.id && dynamicGroup.children.length > 0) return;
     const token = ++roomBuildToken;
-    await ensureRoomBaseAssets(place);
+    const th = UNIT_THEMES[place.id] || DEFAULT_THEME;
+    const list = (place.photos && place.photos.length > 0) ? place.photos.slice(0, 13) : [];
+    const neededPlants = getNeededPlantsForPlace(place);
+
+    const [_, uLogoFetched, imgs, pImgs] = await Promise.all([
+      ensureRoomBaseAssets(place),
+      logoImgs.get(place.id) ? Promise.resolve(logoImgs.get(place.id)) : (place.logo ? loadImg(place.logo) : Promise.resolve(null)),
+      list.length ? Promise.all(list.map(ph => loadImg(ph.src))) : Promise.resolve([]),
+      (place.videos && place.videos.length > 0) ? Promise.all(place.videos.map(v => loadImg(v.poster))) : Promise.resolve([]),
+      ensurePlantModels(neededPlants)
+    ]);
     if (token !== roomBuildToken) return;
     builtRoomId = null;
     clearDynamicGroup();
-    const th = UNIT_THEMES[place.id] || DEFAULT_THEME;
-    const uLogo = logoImgs.get(place.id) || (place.logo ? await loadImg(place.logo) : null);
-    if (token !== roomBuildToken) return;
+    const uLogo = uLogoFetched;
     if (uLogo && !logoImgs.has(place.id)) logoImgs.set(place.id, uLogo);
     plane(6.8, 1.74, new THREE.MeshBasicMaterial({map: signTexture(place), transparent: true}), [0, 5.06, -D / 2 + .03], 0, 0, dynamicGroup);
 
     const photoExhibits = [];
-    if (place.photos && place.photos.length > 0) {
-      const list = place.photos.slice(0, 13);
-      const imgs = await Promise.all(list.map(ph => loadImg(ph.src)));
-      if (token !== roomBuildToken) return;
-      list.forEach((ph, i) => {
-        photoExhibits.push({img: imgs[i] || null, title: ph.title, text: ph.text, btnLabel: `Ảnh ${i + 1}`, url: imgs[i] ? asset(ph.src) : ''});
-      });
-    }
+    list.forEach((ph, i) => {
+      photoExhibits.push({img: imgs[i] || null, title: ph.title, text: ph.text, btnLabel: `Ảnh ${i + 1}`, url: imgs[i] ? asset(ph.src) : ''});
+    });
     const catBadge = place.category === 'Cơ sở giáo dục' ? `${place.name} · ${th.label || 'Phường Cam Đường'}` : `${place.category} · Phường Cam Đường, Lào Cai`;
     const ct = place.customTexts || {};
     const paras = (place.introParas && place.introParas.length) ? place.introParas : [place.desc];
@@ -7310,8 +7367,6 @@ vec3 potGlazeLin = diffuseColor.rgb;
     photoExhibits.forEach(pe => { if (!pe.img) { pe.img = infoList[0].img; pe.url = infoList[0].url; } });
     const videoExhibits = [];
     if (place.videos && place.videos.length > 0) {
-      const pImgs = await Promise.all(place.videos.map(v => loadImg(v.poster)));
-      if (token !== roomBuildToken) return;
       place.videos.forEach((v, i) => {
         videoExhibits.push({
           isVideo: true, vidSrc: v.src, posterImg: pImgs[i] || infoList[0].img,
@@ -7320,20 +7375,6 @@ vec3 potGlazeLin = diffuseColor.rgb;
         });
       });
     }
-    const TREE_CYCLE_L = ['ficus', 'topiary', 'palm', 'palmTall', 'monstera', 'bonsai', 'tropical', 'garden'];
-    const FLW_CYCLE_L  = ['lotus', 'sunflower'];
-    const rIdxL = Math.max(0, PLACES.findIndex(x => x.id === place.id));
-    const normK = k => (k === 'hydrangea' ? 'lotusBloom' : (PLANT_GLBS[k] ? k : 'ficus'));
-    const neededPlants = [
-      'lotus',
-      'sunflower',
-      ...(th.plants || []).map(normK),
-      TREE_CYCLE_L[(rIdxL + 3) % TREE_CYCLE_L.length],
-      FLW_CYCLE_L[(rIdxL + 2) % FLW_CYCLE_L.length],
-      ...((place.extraPlants || []).map(ep => normK(ep.kind || 'ficus')))
-    ];
-    await ensurePlantModels(neededPlants);
-    if (token !== roomBuildToken) return;
     buildRoomShell(place, photoExhibits);
 
     // Khi trường có video: đưa Video 1 nổi bật ngay tại Đại sảnh (slot 3 cạnh Lễ đài), các ảnh & video còn lại bố trí nối tiếp đều
@@ -7587,6 +7628,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
   function selectPlace(id, fly) {
     const p = PLACES.find(x => x.id === id); if (!p) return;
     activePlace = p;
+    warmPlaceAssets(p);
     syncDrawerForPlace(p);
     renderDirectory();
     if (mode === 'map') {
@@ -7718,6 +7760,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
     setBootProgress(1.0);
     mapReady = true;
     tryFinishIntro();
+    prewarmRoomAssets();
     // Chờ vào bản đồ rồi mới tải tiếp phần rìa & lớp HD để video mở đầu luôn chạy mượt 100%
     await mapEnteredPromise;
     await wardJob.startRest();
@@ -7745,7 +7788,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       $('tTitle').textContent = p.tier === 'landmark' ? p.name : 'Không gian Văn hóa Hồ Chí Minh';
       $('tSub').textContent = p.category === 'Cơ sở giáo dục' ? p.name : `${p.name} · ${p.category}`;
       syncTitleLogo(p);
-      $('btnIntro').hidden = true; $('btnWard').hidden = true; $('btnSchool').hidden = true;
+      if ($('btnIntro')) $('btnIntro').hidden = true; $('btnWard').hidden = true; $('btnSchool').hidden = true;
       $('btnEnter').hidden = true; $('btnBack').hidden = false; $('btnTour').hidden = false; $('stops').hidden = false;
       $('roomFrameSel').hidden = false; $('btnGalleryGrid').hidden = false;
       $('hint').innerHTML = getRoomHintHtml();
@@ -7755,10 +7798,10 @@ vec3 potGlazeLin = diffuseColor.rgb;
       armHudAutoHide(1400);
     };
     if (instant) { await roomP; return go(); }
-    const ms = orbit.dist > 300 ? 1800 : 1200;
+    const ms = orbit.dist > 300 ? 480 : 340;
     flyTo(p.pos, 14, .72, ms); orbit.busy = true;
-    setTimeout(() => $('fade').classList.add('on'), reduce ? 0 : ms - 450);
-    setTimeout(async () => { await roomP; go(); }, reduce ? 0 : ms + 80);
+    setTimeout(() => $('fade').classList.add('on'), reduce ? 0 : Math.max(0, ms - 180));
+    setTimeout(async () => { await roomP; go(); }, reduce ? 0 : ms + 20);
   }
   function exitRoom() {
     if (mode !== 'room') return;
@@ -7773,7 +7816,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       $('tTitle').textContent = 'Không gian Văn hóa Hồ Chí Minh';
       $('tSub').textContent = 'Phường Cam Đường, tỉnh Lào Cai';
       syncTitleLogo(null);
-      $('btnIntro').hidden = false; $('btnWard').hidden = false; $('btnSchool').hidden = false;
+      if ($('btnIntro')) $('btnIntro').hidden = false; $('btnWard').hidden = false; $('btnSchool').hidden = false;
       $('btnEnter').hidden = !hasGalleryRoom(activePlace || PLACES[0]); $('btnBack').hidden = true; $('btnTour').hidden = true; $('stops').hidden = true;
       $('roomFrameSel').hidden = true; closeFramePop(); $('btnGalleryGrid').hidden = true; $('galModal').hidden = true;
       pauseAllRoomVideos();
@@ -7812,7 +7855,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
     const pop = $('mobMenuPop'); if (!pop) return;
     const ids = mode === 'room'
       ? ['btnDir', 'btnRoomFrame', 'btnTour', 'btnRoomAudio', 'btnCafeMusic']
-      : ['btnIntro', 'btnDir', 'btnWard', 'btnSchool'];
+      : ['btnDir', 'btnWard', 'btnSchool'];
     pop.innerHTML = '';
     ids.forEach(id => {
       const srcBtn = $(id);
@@ -8177,7 +8220,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
   // ---------- Giới thiệu chung, Infographic phóng to & Văn bản tra cứu ----------
   $('infLoTrinhImg').src = asset(CUTS.infoLoTrinh);
   $('infTieuChiImg').src = asset(CUTS.infoTieuChi);
-  $('btnIntro').onclick = () => { $('introModal').hidden = false; };
+  if ($('btnIntro')) $('btnIntro').onclick = () => { $('introModal').hidden = false; };
   $('introClose').onclick = () => { $('introModal').hidden = true; };
   const zoomLoTrinh = () => openSingleLightbox(asset(CUTS.infoLoTrinh), 'Infographic Lộ trình xây dựng Không gian văn hóa Hồ Chí Minh (2026–2031)', 'Đảng bộ phường Cam Đường · Thực hiện Kế hoạch số 68-KH/ĐU ngày 09/02/2026.');
   const zoomTieuChi = () => openSingleLightbox(asset(CUTS.infoTieuChi), 'Infographic Bộ tiêu chí đánh giá, công nhận Không gian văn hóa Hồ Chí Minh', 'Ban Thường vụ Đảng ủy phường Cam Đường · Ban hành theo Quyết định số 417-QĐ/ĐU ngày 04/8/2026.');
@@ -8991,6 +9034,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
     msg.style.color = '#146c43'; msg.textContent = '✓ Đã cập nhật tài khoản & mật khẩu quản trị!';
   };
   if ($('btnAdmin')) $('btnAdmin').onclick = () => openAdminModal('units');
+  if ($('btnDirAdmin')) $('btnDirAdmin').onclick = () => { $('dirDrawer').classList.remove('open'); openAdminModal('units'); };
   window.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === 'a') {
       e.preventDefault(); openAdminModal('units');

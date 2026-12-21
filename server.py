@@ -263,7 +263,8 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         size = file_path.stat().st_size
         ctype = self._guess_mime(file_path)
         ext = file_path.suffix.lower()
-        is_html = ext in (".html", ".htm") or file_path.name == "app-data.js"
+        is_no_store = ext in (".html", ".htm") or file_path.name == "app-data.js"
+        is_place_asset = "places" in file_path.parts
 
         range_hdr = self.headers.get("Range")
         start = 0
@@ -291,10 +292,12 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(length))
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-        if is_html:
+        if is_no_store:
             self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
             self.send_header("Pragma", "no-cache")
             self.send_header("Expires", "0")
+        elif is_place_asset:
+            self.send_header("Cache-Control", "no-cache, must-revalidate")
         else:
             self.send_header("Cache-Control", "public, max-age=2592000")
         self.end_headers()

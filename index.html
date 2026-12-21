@@ -71,6 +71,7 @@
     background:linear-gradient(180deg, rgba(4,28,15,.72) 0%, rgba(4,28,15,.16) 22%, rgba(4,28,15,0) 48%, rgba(4,28,15,.14) 72%, rgba(4,28,15,.78) 100%)}
   .loading .intro-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,231,135,.42);
     background:rgba(6,44,24,.64);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff6c4;font:600 12px/1 var(--body)}
+  .loading [hidden]{display:none!important}
   .loading .intro-stage-dot{width:7px;height:7px;border-radius:50%;background:#ff4b4b;box-shadow:0 0 8px #ff4b4b;animation:dotPulse 1.1s ease-in-out infinite}
   @keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
   .loading.done{opacity:0;pointer-events:none}
@@ -595,8 +596,7 @@
     <button class="btn" id="btnTour" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span class="btn-lbl">Tạm dừng</span></button>
     <button class="btn" id="btnRoomAudio" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span class="btn-lbl">Tiếng video</span></button>
     <button class="btn" id="btnCafeMusic" type="button" hidden title="Bật / tắt nhạc nền phòng trưng bày"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="btn-lbl">Nhạc nền</span></button>
-    <button class="btn" id="btnAdmin" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="btn-lbl">Quản trị</span></button>
-    <button class="btn" id="btnInfo" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="btn-lbl">Thông tin</span></button>
+    <button class="btn" id="btnAdmin" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="btn-lbl">Quản trị</span></button>
     <button class="btn primary" id="btnEnter" type="button"><span class="btn-lbl"><span class="desk-only">Vào không gian 3D</span><span class="mob-only">Vào 3D</span></span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></button>
   </div>
 </div>
@@ -632,18 +632,16 @@
     <b>Không gian số Phường Cam Đường</b>
   </div>
   <div class="intro-ctrl">
-    <span class="intro-badge"><i class="intro-stage-dot"></i><span id="introTime">00s / 20s</span></span>
     <button class="intro-btn" id="btnIntroMute" type="button" title="Bật / tắt âm thanh video">🔇 Bật âm</button>
     <button class="intro-btn skip" id="btnIntroSkip" type="button" hidden>Vào bản đồ ⏭</button>
   </div>
   <div class="intro-foot">
-    <div class="meter"><i id="meter"></i></div>
-    <span id="loadTxt">Đang tải bản đồ 3D…</span>
+    <span id="loadTxt" hidden></span>
     <div class="load-slogan"><em>Xây dựng phường Cam Đường phát triển</em><strong>XANH - HIỆN ĐẠI - HẠNH PHÚC</strong></div>
   </div>
 </div>
 <script type="text/plain" id="__INTRO_VID"></script>
-<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid'),m=document.getElementById('btnIntroMute'),tm=document.getElementById('introTime');if(!v)return;var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});v.addEventListener('timeupdate',function(){if(!v.duration||!tm)return;var c=Math.floor(v.currentTime),d=Math.floor(v.duration);tm.textContent=(c<10?'0':'')+c+'s / '+(d<10?'0':'')+d+'s';});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}if(m){m.onclick=function(){v.muted=!v.muted;m.textContent=v.muted?'🔇 Bật âm':'🔊 Tắt âm';if(!v.muted)v.play().catch(function(){});};}})();</script>
+<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid'),m=document.getElementById('btnIntroMute');if(!v)return;var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}if(m){m.onclick=function(){v.muted=!v.muted;m.textContent=v.muted?'🔇 Bật âm':'🔊 Tắt âm';if(!v.muted)v.play().catch(function(){});};}})();</script>
 
 <aside class="dir-drawer" id="dirDrawer" aria-label="Danh sách 21 địa điểm tại Phường Cam Đường">
   <div class="dir-head">
@@ -1151,7 +1149,7 @@
 <script>
   window.addEventListener('error', e => {
     const t = document.getElementById('loadTxt');
-    if (t) t.textContent = 'Lỗi khi dựng cảnh: ' + (e.message || 'không rõ') + '. Hãy tải lại trang.';
+    if (t) { t.hidden = false; t.textContent = 'Lỗi khi dựng cảnh: ' + (e.message || 'không rõ') + '. Hãy tải lại trang.'; }
   });
 </script>
 <script src="shared/app-data.js"></script>
@@ -1194,7 +1192,7 @@
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
     const lt = $('loadTxt');
-    if (lt) lt.textContent = 'Đang khôi phục đồ họa 3D WebGL…';
+    if (lt) { lt.hidden = false; lt.textContent = 'Đang khôi phục đồ họa 3D WebGL…'; }
   }, false);
   canvas.addEventListener('webglcontextrestored', () => {
     resize();
@@ -1292,7 +1290,7 @@
   const setBootProgress = pct => {
     bootMapPct = Math.max(bootMapPct, Math.min(1, pct));
     if (typeof window.__syncIntroMeter === 'function') window.__syncIntroMeter();
-    else $('meter').style.width = Math.round(bootMapPct * 100) + '%';
+    else if ($('meter')) $('meter').style.width = Math.round(bootMapPct * 100) + '%';
   };
   const tick = p => p.then(v => { loaded++; setBootProgress((loaded / Math.max(1, total)) * 0.30); return v; });
   const logoImgs = new Map();
@@ -7577,16 +7575,8 @@ vec3 potGlazeLin = diffuseColor.rgb;
 
   const syncIntroUi = () => {
     if (enteredMap) return;
-    const elapsed = performance.now() - introStart;
-    const holdFrac = holdDone ? 1 : Math.min(1, elapsed / Math.max(1, MIN_INTRO_MS));
-    const barFrac = mapReady && holdDone ? 1 : Math.min(0.99, bootMapPct * 0.45 + holdFrac * 0.55);
-    $('meter').style.width = Math.max(6, Math.round(barFrac * 100)) + '%';
     if (mapReady && !holdDone) {
-      const rem = Math.max(1, Math.ceil((MIN_INTRO_MS - elapsed) / 1000));
-      $('loadTxt').textContent = `Bản đồ 3D đã sẵn sàng · Vào sau ${rem}s…`;
-      if (btnIntroSkip) { btnIntroSkip.hidden = false; btnIntroSkip.classList.add('ready'); btnIntroSkip.textContent = 'Vào bản đồ ngay ⏭'; }
-    } else if (!mapReady) {
-      $('loadTxt').textContent = `Đang tải bản đồ 3D (${Math.round(bootMapPct * 100)}%)…`;
+      if (btnIntroSkip) { btnIntroSkip.hidden = false; btnIntroSkip.classList.add('ready'); btnIntroSkip.textContent = 'Vào bản đồ ⏭'; }
     }
   };
   window.__syncIntroMeter = syncIntroUi;
@@ -7740,8 +7730,8 @@ vec3 potGlazeLin = diffuseColor.rgb;
   function renderMobMenu() {
     const pop = $('mobMenuPop'); if (!pop) return;
     const ids = mode === 'room'
-      ? ['btnDir', 'btnRoomFrame', 'btnTour', 'btnRoomAudio', 'btnCafeMusic', 'btnAdmin', 'btnInfo']
-      : ['btnIntro', 'btnDir', 'btnWard', 'btnSchool', 'btnAdmin', 'btnInfo'];
+      ? ['btnDir', 'btnRoomFrame', 'btnTour', 'btnRoomAudio', 'btnCafeMusic']
+      : ['btnIntro', 'btnDir', 'btnWard', 'btnSchool'];
     pop.innerHTML = '';
     ids.forEach(id => {
       const srcBtn = $(id);
@@ -8095,7 +8085,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
   $('galTabs').querySelectorAll('.gal-tab').forEach(btn => btn.onclick = () => renderGalleryModal(btn.dataset.zone));
   $('galClose').onclick = () => $('galModal').hidden = true;
 
-  $('btnInfo').onclick = () => { $('drawer').classList.add('open'); $('drawerX').focus(); };
+  if ($('btnInfo')) $('btnInfo').onclick = () => { $('drawer').classList.add('open'); $('drawerX').focus(); };
   $('drawerX').onclick = () => $('drawer').classList.remove('open');
   $('dEnter3D').onclick = () => {
     $('drawer').classList.remove('open');
@@ -8909,7 +8899,26 @@ vec3 potGlazeLin = diffuseColor.rgb;
     $('admAuthCurUserBadge').textContent = nu;
     msg.style.color = '#146c43'; msg.textContent = '✓ Đã cập nhật tài khoản & mật khẩu quản trị!';
   };
-  $('btnAdmin').onclick = () => openAdminModal('units');
+  if ($('btnAdmin')) $('btnAdmin').onclick = () => openAdminModal('units');
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === 'a') {
+      e.preventDefault(); openAdminModal('units');
+    } else if (e.altKey && e.shiftKey && e.key && e.key.toLowerCase() === 'q') {
+      e.preventDefault(); openAdminModal('units');
+    }
+  });
+  {
+    let tapCount = 0, tapTimer = 0;
+    if ($('tBox')) $('tBox').addEventListener('click', () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+      if (tapCount >= 5) { tapCount = 0; openAdminModal('units'); }
+    });
+    if (/[?&]admin=1\b/.test(location.search) || location.hash === '#quan-tri') {
+      setTimeout(() => openAdminModal('units'), 500);
+    }
+  }
   $('admClose').onclick = () => { $('adminModal').hidden = true; };
   $('admTabs').querySelectorAll('.adm-tab').forEach(t => t.onclick = () => openAdminModal(t.dataset.tab));
   $('admUnitSel').onchange = e => loadUnitForm(e.target.value);

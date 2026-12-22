@@ -189,15 +189,19 @@ def resolve_file(rel_path: str):
         return p if p.is_file() else None
 
     parts = pathlib.PurePosixPath(clean).parts
-    if any(part in ("..", "") for part in parts):
+    if any(part in ("..", ".", "") for part in parts):
+        return None
+    if parts[0] in ("server.py", "Dockerfile", ".dockerignore", "README.md", "__pycache__", ".git"):
         return None
 
-    p_app = APP_DIR / clean
-    if p_app.is_file():
-        return p_app
-    p_data = ASSETS_DATA_DIR / clean
-    if p_data.is_file():
-        return p_data
+    for root in (APP_DIR, ASSETS_DATA_DIR):
+        try:
+            root_resolved = root.resolve()
+            candidate = (root_resolved / clean).resolve()
+            if candidate.is_relative_to(root_resolved) and candidate.is_file():
+                return candidate
+        except OSError:
+            continue
     return None
 
 
@@ -207,12 +211,18 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def _send_security_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+
     def _send_json(self, status: int, obj, extra_headers=None, send_body: bool = True):
         payload = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
+        self._send_security_headers()
         if extra_headers:
             for k, v in extra_headers:
                 self.send_header(k, v)
@@ -226,6 +236,7 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", cache_ctrl)
+        self._send_security_headers()
         self.end_headers()
         if send_body:
             self.wfile.write(payload)
@@ -290,6 +301,7 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(length))
+        self._send_security_headers()
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         if is_no_store:

@@ -628,7 +628,7 @@
 
 <div class="fade" id="fade"></div>
 <div class="loading" id="loading">
-  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=16" muted autoplay playsinline preload="auto"></video>
+  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=17" muted autoplay playsinline preload="auto"></video>
   <div class="intro-scrim"></div>
   <div class="intro-head">
     <div class="load-eyebrow">Đảng ủy Phường Cam Đường</div>
@@ -1070,22 +1070,29 @@
         </div>
 
         <div class="adm-subcard" style="margin-top:10px">
-          <h4>🎵 Nhạc nền nhẹ nhàng trong các phòng trưng bày (bài hát có lời êm dịu)</h4>
+          <h4>🎵 Nhạc nền &amp; Âm thanh từng phòng trưng bày</h4>
           <div class="adm-row">
+            <div class="adm-field" id="admBgmOnlyPidWrap" style="flex:1.4;min-width:240px">
+              <label for="admBgmOnlyPid">Chọn phòng thay nhạc mặc định / Phạm vi áp dụng</label>
+              <select id="admBgmOnlyPid"></select>
+              <small id="admBgmRoomStatus" style="display:block;margin-top:4px;font-size:12px;color:#146c43;font-weight:600"></small>
+            </div>
             <div class="adm-field"><label for="admBgmEnabled">Trạng thái khi vào phòng</label>
               <select id="admBgmEnabled">
                 <option value="1">Tự động phát nhẹ nhàng khi vào phòng</option>
-                <option value="0">Tắt nhạc nền mặc định</option>
+                <option value="0">Tắt nhạc mặc định</option>
               </select>
             </div>
-            <div class="adm-field"><label for="admBgmTrack">Chế độ bài hát nhạc nền</label>
+          </div>
+          <div class="adm-row">
+            <div class="adm-field"><label for="admBgmTrack">Bài hát / Âm thanh áp dụng</label>
               <select id="admBgmTrack">
-                <option value="per_room">Mỗi phòng nghe một bài hát khác nhau (Mặc định)</option>
+                <option value="per_room">Theo nhạc mặc định chung từng phòng</option>
                 <option value="mix">Luân phiên chung tất cả các bài hát</option>
                 <option value="dodua">Bài hát 1 · Đêm nghe hát đò đưa nhớ Bác</option>
                 <option value="hcm">Bài hát 2 · Hồ Chí Minh đẹp nhất tên người</option>
                 <option value="mo">Bài hát 3 · Em mơ gặp Bác Hồ</option>
-                <option value="custom">Tệp nhạc tải lên riêng (.mp3 / .m4a)</option>
+                <option value="custom">Tệp nhạc / giới thiệu tải lên riêng (.mp3 / .m4a)</option>
               </select>
             </div>
             <div class="adm-field"><label for="admBgmVol">Âm lượng nhạc nền (<span id="admBgmVolLbl">14%</span>)</label>
@@ -1093,16 +1100,15 @@
             </div>
           </div>
           <div class="adm-row">
-            <div class="adm-field"><label for="admBgmFile">Tải lên tệp nhạc MP3/M4A riêng (tùy chọn)</label><input id="admBgmFile" type="file" accept="audio/*"></div>
-            <div class="adm-field" style="align-self:end">
+            <div class="adm-field"><label for="admBgmFile">Tải lên tệp nhạc MP3/M4A mới (tùy chọn)</label><input id="admBgmFile" type="file" accept="audio/*"></div>
+            <div class="adm-field" id="admBgmOnlyUnitWrap" style="align-self:end" hidden>
               <label style="display:flex;align-items:center;gap:7px;font:600 12.5px var(--body);color:#0b6837;cursor:pointer">
                 <input id="admBgmOnlyUnit" type="checkbox" style="width:auto">
-                <span>🔒 Chỉ phòng được chọn mới nghe được bài hát này (mặc định riêng phòng)</span>
+                <span>🔒 Chỉ phòng đang chọn mới nghe được bài hát này</span>
               </label>
             </div>
-            <div class="adm-field" id="admBgmOnlyPidWrap" hidden><label for="admBgmOnlyPid">Chọn phòng được nghe bài hát này</label><select id="admBgmOnlyPid"></select></div>
             <div class="adm-actions" style="align-self:end">
-              <button class="adm-btn prim" id="admSaveBgmBtn" type="button">🎵 Lưu &amp; Nghe thử</button>
+              <button class="adm-btn prim" id="admSaveBgmBtn" type="button">💾 Lưu &amp; Nghe thử</button>
               <span id="admBgmMsg" style="font-size:12.5px;color:#146c43;font-weight:600"></span>
             </div>
           </div>
@@ -1154,7 +1160,7 @@
         </div>
       </div>
     <div class="adm-foot" id="admFoot" style="justify-content:flex-end">
-      <strong id="cdStatus" style="margin-right:auto;font-size:12px;color:#155734" role="status">Đang kết nối…</strong>
+      <strong id="cdStatus" style="margin-right:auto;font-size:12px;color:#155734" role="status"></strong>
       <input type="file" hidden id="cdFile" accept=".json">
       <button class="adm-btn" id="cdBackup" type="button">Tải bản sao</button>
       <button class="adm-btn" id="cdImport" type="button">Nhập bản sao</button>
@@ -8512,7 +8518,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       statusMap('Đang lưu…');
       const state=await pack(clean(adminState));
       const r=await api('save',{base:revision,state});
-      revision=r.id;statusMap('Đã lưu trên máy chủ • bản '+revision);return true
+      revision=r.id;statusMap('✓ Đã lưu dữ liệu');return true
     }catch(e){statusMap('Chưa lưu • '+e.message);alert('Chưa lưu. '+e.message+' Tải bản sao trước khi thoát.');throw e}
     finally{writing=false;$('admFoot').parentElement.inert=false}
   }
@@ -8662,18 +8668,26 @@ vec3 potGlazeLin = diffuseColor.rgb;
     try{
       const r=await getMapData();revision=r.id;
       if(r.state){adminState=r.state;applyAdminToMemory(adminState)}
-      ready=true;statusMap(revision?'Máy chủ • bản '+revision:'Chưa có dữ liệu trên máy chủ');
+      ready=true;statusMap('');
     }catch(e){statusMap(e.message);if($('cdWarning')){$('cdWarning').hidden=false;$('cdWarning').textContent='Đang hiển thị bản gốc. '+e.message+' Chức năng ghi bị khóa.';}}
     try{if(sessionStorage.getItem('cdRemember')){account=(await api('session')).name;admAuthed=true}}catch{}
   }
   function populateAdminSelects(selId) {
     const opts = PLACES.map(p => `<option value="${p.id}">${p.num || ''} ${p.name}</option>`).join('');
-    ['admUnitSel', 'admPhotoUnitSel', 'admVideoUnitSel', 'admPlantUnitSel', 'admTextUnitSel', 'admBgmOnlyPid'].forEach(id => {
+    ['admUnitSel', 'admPhotoUnitSel', 'admVideoUnitSel', 'admPlantUnitSel', 'admTextUnitSel'].forEach(id => {
       const el = $(id); if (!el) return;
       el.innerHTML = opts;
       if (selId && PLACES.some(p => p.id === selId)) el.value = selId;
       else if (activePlace) el.value = activePlace.id;
     });
+    const bgmPidEl = $('admBgmOnlyPid');
+    if (bgmPidEl) {
+      const prev = bgmPidEl.value;
+      bgmPidEl.innerHTML = `<option value="__all__">🌐 Tất cả các phòng (Nhạc nền mặc định chung)</option>` + opts;
+      if (selId && PLACES.some(p => p.id === selId)) bgmPidEl.value = selId;
+      else if (prev && (prev === '__all__' || PLACES.some(p => p.id === prev))) bgmPidEl.value = prev;
+      else bgmPidEl.value = '__all__';
+    }
   }
   function loadUnitForm(pid) {
     adminNewMode = false;
@@ -8912,17 +8926,39 @@ vec3 potGlazeLin = diffuseColor.rgb;
     $('admIntroC1Title').value = d.c1Title; $('admIntroC1Desc').value = d.c1Desc; $('admIntroC1Doc').value = d.c1Doc;
     $('admIntroC2Title').value = d.c2Title; $('admIntroC2Desc').value = d.c2Desc; $('admIntroC2Doc').value = d.c2Doc;
     $('admIntroMsg').textContent = '';
-    const b = Object.assign({enabled: true, track: 'mix', volume: 0.14}, CafeBgm.getState(), adminState.bgm || {});
-    $('admBgmEnabled').value = b.enabled ? '1' : '0';
-    $('admBgmTrack').value = b.track || 'per_room';
+    syncBgmScopeUi();
+    $('admBgmMsg').textContent = '';
+  }
+  function syncBgmScopeUi() {
+    const pid = ($('admBgmOnlyPid') && $('admBgmOnlyPid').value) || '__all__';
+    const isRoom = pid !== '__all__';
+    if ($('admBgmOnlyUnitWrap')) $('admBgmOnlyUnitWrap').hidden = !isRoom;
+    const b = Object.assign({enabled: true, track: 'per_room', volume: 0.14}, CafeBgm.getState(), adminState.bgm || {});
     const pct = Math.round((b.volume || 0.14) * 100);
     $('admBgmVol').value = String(pct);
     $('admBgmVolLbl').textContent = pct + '%';
-    if ($('admBgmOnlyUnit')) {
-      $('admBgmOnlyUnit').checked = false;
-      if ($('admBgmOnlyPidWrap')) $('admBgmOnlyPidWrap').hidden = true;
+    if (!isRoom) {
+      $('admBgmEnabled').value = b.enabled ? '1' : '0';
+      $('admBgmTrack').value = b.track || 'per_room';
+      if ($('admBgmOnlyUnit')) $('admBgmOnlyUnit').checked = false;
+      if ($('admBgmRoomStatus')) $('admBgmRoomStatus').textContent = 'Áp dụng cho tất cả các phòng chưa gắn nhạc riêng.';
+      return;
     }
-    $('admBgmMsg').textContent = '';
+    const p = PLACES.find(x => x.id === pid);
+    if (!p) return;
+    $('admBgmEnabled').value = p.bgmTrack === 'silent' ? '0' : '1';
+    if (p.bgmTrack === '__unit_audio__' || (p.unitAudioUrl && !p.bgmTrack)) $('admBgmTrack').value = 'custom';
+    else if (p.bgmTrack === 'dodua' || p.bgmTrack === 'hcm' || p.bgmTrack === 'mo') $('admBgmTrack').value = p.bgmTrack;
+    else $('admBgmTrack').value = 'per_room';
+    if ($('admBgmOnlyUnit')) {
+      $('admBgmOnlyUnit').checked = (p.unitAudioExclusive !== undefined) ? !!p.unitAudioExclusive : true;
+    }
+    if ($('admBgmRoomStatus')) {
+      if (p.bgmTrack === 'silent') $('admBgmRoomStatus').textContent = 'Trạng thái phòng này: Đang tắt nhạc riêng.';
+      else if (p.bgmTrack === '__unit_audio__' && p.unitAudioUrl) $('admBgmRoomStatus').textContent = `Đang dùng riêng: ${p.unitAudioLabel || 'Tệp âm thanh riêng'}${p.unitAudioExclusive ? ' (Chỉ phòng này nghe)' : ''}`;
+      else if (p.bgmTrack === 'dodua' || p.bgmTrack === 'hcm' || p.bgmTrack === 'mo') $('admBgmRoomStatus').textContent = `Đang chọn bài: ${p.bgmTrack}${p.unitAudioExclusive ? ' (Chỉ phòng này nghe)' : ''}`;
+      else $('admBgmRoomStatus').textContent = 'Đang dùng nhạc nền mặc định chung.';
+    }
   }
   function renderAdminStats() {
     const st = loadVisitStats();
@@ -9005,7 +9041,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       account=r.name;admAuthed=true;$('admLoginPass').value='';
       try{if($('admLoginRemember').checked)sessionStorage.setItem('cdRemember','1');else sessionStorage.removeItem('cdRemember')}catch{}
       openAdminModal(pendingAdmTab||'units');
-      if(ready&&!revision)statusMap('Máy chủ trống • Chọn Nhập từ Chrome nếu đã có dữ liệu.');
+      if(ready&&!revision)statusMap('');
     }catch(e){$('admLoginErr').textContent=e.message;$('admLoginPass').select();}
   }
   $('admLoginBtn').onclick = tryAdminLogin;
@@ -9321,30 +9357,30 @@ vec3 potGlazeLin = diffuseColor.rgb;
     $('admIntroMsg').textContent = '✓ Đã khôi phục nội dung Giới thiệu mặc định!';
   };
   $('admBgmVol').oninput = () => { $('admBgmVolLbl').textContent = $('admBgmVol').value + '%'; };
-  if ($('admBgmOnlyUnit')) $('admBgmOnlyUnit').onchange = () => {
-    if ($('admBgmOnlyPidWrap')) $('admBgmOnlyPidWrap').hidden = !$('admBgmOnlyUnit').checked;
-  };
+  if ($('admBgmOnlyPid')) $('admBgmOnlyPid').onchange = () => { $('admBgmMsg').textContent = ''; syncBgmScopeUi(); };
   $('admSaveBgmBtn').onclick = async () => {
     const enabled = $('admBgmEnabled').value === '1';
     const track = $('admBgmTrack').value;
     const volume = (parseFloat($('admBgmVol').value) || 14) / 100;
-    const onlyUnit = !!($('admBgmOnlyUnit') && $('admBgmOnlyUnit').checked);
-    const targetPid = ($('admBgmOnlyPid') && $('admBgmOnlyPid').value) || (activePlace && activePlace.id) || PLACES[0].id;
+    const targetPid = ($('admBgmOnlyPid') && $('admBgmOnlyPid').value) || '__all__';
+    const isRoomTarget = targetPid !== '__all__';
+    const onlyUnit = isRoomTarget ? !!($('admBgmOnlyUnit') ? $('admBgmOnlyUnit').checked : true) : false;
     let customUrl = (adminState.bgm && adminState.bgm.customUrl) || '';
     const f = $('admBgmFile').files && $('admBgmFile').files[0];
     let uploadedDataUrl = '';
     if (f) {
       uploadedDataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
     }
-    if (onlyUnit && targetPid) {
+    if (isRoomTarget) {
       adminState.overrides = adminState.overrides || {};
       const curOv = adminState.overrides[targetPid] || {};
-      let patch = {unitAudioExclusive: true};
+      const curPlace = PLACES.find(x => x.id === targetPid) || {};
+      let patch = {unitAudioExclusive: onlyUnit};
       if (!enabled) {
         patch.bgmTrack = 'silent';
       } else if (f || track === 'custom') {
-        const audioSrc = uploadedDataUrl || customUrl || (PLACES.find(x => x.id === targetPid) || {}).unitAudioUrl || '';
-        if (!audioSrc) { $('admBgmMsg').textContent = '⚠ Vui lòng chọn tệp nhạc/âm thanh tải lên cho phòng này.'; return; }
+        const audioSrc = uploadedDataUrl || curOv.unitAudioUrl || curPlace.unitAudioUrl || customUrl || '';
+        if (!audioSrc) { $('admBgmMsg').textContent = '⚠ Vui lòng chọn tệp nhạc MP3/M4A tải lên cho phòng này.'; return; }
         patch.bgmTrack = '__unit_audio__';
         patch.unitAudioUrl = audioSrc;
         if (f) patch.unitAudioLabel = f.name.replace(/\.[^.]+$/, '').slice(0, 48);
@@ -9356,11 +9392,15 @@ vec3 potGlazeLin = diffuseColor.rgb;
       }
       adminState.overrides[targetPid] = Object.assign(curOv, patch);
       applyAdminToMemory({overrides: {[targetPid]: adminState.overrides[targetPid]}});
+      if ($('admUnitSel') && $('admUnitSel').value === targetPid) loadUnitForm(targetPid);
       if (mode === 'room' && activePlace && activePlace.id === targetPid) CafeBgm.start(activePlace);
       if ($('admBgmFile')) $('admBgmFile').value = '';
       await saveAdminState();
-      const targetName = (PLACES.find(x => x.id === targetPid) || {}).name || targetPid;
-      $('admBgmMsg').textContent = `✓ Chỉ phòng "${targetName}" nghe bài hát đã chọn!`;
+      syncBgmScopeUi();
+      const targetName = curPlace.name || targetPid;
+      $('admBgmMsg').textContent = patch.bgmTrack
+        ? `✓ Đã cập nhật nhạc cho "${targetName}"${onlyUnit ? ' (chỉ phòng này nghe)' : ''}!`
+        : `✓ Đã khôi phục nhạc mặc định chung cho "${targetName}"!`;
       return;
     }
     if (uploadedDataUrl) customUrl = uploadedDataUrl;
@@ -9368,7 +9408,8 @@ vec3 potGlazeLin = diffuseColor.rgb;
     CafeBgm.configure(adminState.bgm);
     if (enabled) CafeBgm.start();
     await saveAdminState();
-    $('admBgmMsg').textContent = '✓ Đã cập nhật nhạc nền êm dịu!';
+    syncBgmScopeUi();
+    $('admBgmMsg').textContent = '✓ Đã cập nhật nhạc nền mặc định chung!';
   };
   $('admStatSort').onchange = renderAdminStats;
   $('admStatsRefresh').onclick = renderAdminStats;

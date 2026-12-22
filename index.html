@@ -6403,37 +6403,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       const g = new THREE.Mesh(new THREE.BoxGeometry(.28, .12, .20), trimMat); g.position.set(px, 4.9, D / 2 - .07); shellGroup.add(g);
     });
 
-    // Khu Lễ đài Tượng Bác & Cụm Cờ Đảng - Cờ Tổ quốc (chuẩn Quy định 99-QĐ/TW & 3420/HD-BVHTTDL)
-    {
-      const bRim = new THREE.Mesh(new THREE.BoxGeometry(5.50, 4.72, .04), trimMat);
-      bRim.position.set(-4.6, 2.60, D / 2 - .02); shellGroup.add(bRim);
-      plane(5.28, 4.50, std(th.shrineVelvet, {roughness: .94}), [-4.6, 2.60, D / 2 - .055], Math.PI);
-      const bInnerRim = new THREE.Mesh(new THREE.BoxGeometry(5.06, 4.28, .016), trimMat);
-      bInnerRim.position.set(-4.6, 2.60, D / 2 - .062); shellGroup.add(bInnerRim);
-      plane(5.00, 4.22, std(0x4b070b, {roughness: .95}), [-4.6, 2.60, D / 2 - .072], Math.PI);
-      if (th.shrineCrown === 'star' || th.shrineCrown === 'lotus' || th.shrineCrown === 'arch') {
-        const cr = new THREE.Mesh(new THREE.BoxGeometry(2.6, .14, .06), trimMat); cr.position.set(-4.6, 4.98, D / 2 - .03); shellGroup.add(cr);
-      }
-      const pod = new THREE.Mesh(new THREE.BoxGeometry(4.46, .09, 1.54), std(th.podColor, {roughness: .92}));
-      pod.position.set(-4.60, .045, 6.72); shellGroup.add(pod);
-      const podTrim = new THREE.Mesh(new THREE.BoxGeometry(4.54, .052, 1.62), trimMat);
-      podTrim.position.set(-4.60, .026, 6.72); shellGroup.add(podTrim);
-
-      // Hàng rào cột đồng & dây nhung
-      [[-1.80, 5.30], [-4.60, 5.30], [-7.28, 5.30]].forEach(([sx, sz]) => {
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(.13, .17, .05, 24), trimMat); base.position.set(sx, .025, sz); shellGroup.add(base);
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .88, 16), trimMat); post.position.set(sx, .46, sz); shellGroup.add(post);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(.044, 16, 12), trimMat); head.position.set(sx, .92, sz); shellGroup.add(head);
-      });
-      const rMat = std(th.ropeColor, {roughness: .88});
-      [[-1.80, -4.60], [-4.60, -7.28]].forEach(([ax, bx]) => {
-        const rCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(ax, .78, 5.30), new THREE.Vector3((ax + bx) * .5, .60, 5.30), new THREE.Vector3(bx, .78, 5.30));
-        shellGroup.add(new THREE.Mesh(new THREE.TubeGeometry(rCurve, 24, .025, 10, false), rMat));
-      });
-    }
-
-    realBustAndShrine(roomAssets.imBust, -5.90, 6.42, .09);
-    ceremonialFlagsPair(roomAssets.imFlagParty, roomAssets.imFlagVn, roomAssets.imFlagNorm, th.trim, 7.16, .09);
+    // Nền tường phía sau gọn sạch, đồng bộ kiến trúc tường toàn phòng (đã bỏ ảnh Bác Hồ, hai lá cờ và phông lễ đài)
 
     // Ghế nghỉ, Tủ trưng bày, Tủ sách mở, Bồn hoa & Vật thể trưng bày phân biệt rõ nét theo 5 kiến trúc phòng
     const mkBench = (bx, bz, ry) => {
@@ -6554,9 +6524,9 @@ vec3 potGlazeLin = diffuseColor.rgb;
       realFlowerStand(p2, -6.7, -4.3, .90, g2, .78);
       realFlowerStand(p2,  6.7, -4.3, .90, g2, .78);
     }
-    // Hai bên Lễ đài luôn là cặp Bình Gốm Hoa Sen 3D đồng bộ cho cả 21 phòng trưng bày
-    realLotusVaseStand('lotus', -2.06, 6.18, g0, th.trim);
-    realLotusVaseStand('lotus', -7.12, 6.18, g0, th.trim);
+    // Cặp Bình Gốm Hoa Sen 3D bố trí gọn sát nền tường phía sau đồng bộ cho cả 21 phòng trưng bày
+    realLotusVaseStand('lotus', -2.30, 6.72, g0, th.trim);
+    realLotusVaseStand('lotus', -6.90, 6.72, g0, th.trim);
     realTree(pWingT, 6.95, 6.95, 2.24, g1);
     realTree(p4, -8.6, -6.9, 1.92, g1);
     realTree(pWingT, -8.6,  6.9, 1.92, g1);
@@ -7261,11 +7231,9 @@ vec3 potGlazeLin = diffuseColor.rgb;
   function ensureRoomBaseAssets(place) {
     if (!roomBaseAssetsPromise) {
       roomBaseAssetsPromise = Promise.all([
-        loadImg(CUTS.flagParty), loadImg(CUTS.flagVn), loadImg(CUTS.flagNorm),
-        loadHoBustGLB(CUTS.hoBust).then(p => { if (!p) warnMissingAssets('models/'); return p; }).catch(() => { warnMissingAssets('models/'); return null; })
-      ]).then(async ([imFlagParty, imFlagVn, imFlagNorm, hoBustProto]) => {
-        const imBust = hoBustProto ? null : await loadImg(CUTS.bust);
-        Object.assign(roomAssets, {imBust, hoBustProto, imFlagParty, imFlagVn, imFlagNorm});
+        loadImg(CUTS.flagParty), loadImg(CUTS.flagVn), loadImg(CUTS.flagNorm)
+      ]).then(([imFlagParty, imFlagVn, imFlagNorm]) => {
+        Object.assign(roomAssets, {imBust: null, hoBustProto: null, imFlagParty, imFlagVn, imFlagNorm});
         return roomAssets;
       });
     }
@@ -7439,7 +7407,6 @@ vec3 potGlazeLin = diffuseColor.rgb;
       {title: `${place.tier === 'landmark' ? 'Không gian 3D' : 'Không gian văn hóa Hồ Chí Minh'} · ${place.name}`, text: `${hdrDesc} Kiến trúc phòng riêng: ${th.label}.`, pos: [0, 1.82, 5.2], yaw: 0, pitch: .02, btnLabel: 'Đại sảnh'},
       ...featureStops,
       ...photoStops,
-      {title: 'Lễ đài Tượng Bác · Cụm Cờ Đảng & Cờ Tổ quốc', text: 'Cụm Cờ Đảng (trái) – Cờ Tổ quốc (phải) đặt ngang bằng sát nhau bên trái lễ đài và Tượng Chủ tịch Hồ Chí Minh chếch phía trước bên phải cột cờ chuẩn Quy định 99-QĐ/TW và Hướng dẫn 3420/HD-BVHTTDL.', pos: [-4.45, 1.82, 1.18], yaw: Math.PI, pitch: .05, btnLabel: 'Lễ đài & Cờ'},
       {title: 'Toàn cảnh Phòng Tranh Tây', text: `Góc nhìn toàn bộ cánh trưng bày phía Tây của ${place.name}.`, pos: [-5.8, 2.05, 0], yaw: Math.PI / 2, pitch: -.02, btnLabel: 'Phòng Tây'},
       {title: 'Toàn cảnh Phòng Tranh Đông', text: `Góc nhìn toàn bộ cánh trưng bày phía Đông của ${place.name}.`, pos: [5.8, 2.05, 0], yaw: -Math.PI / 2, pitch: -.02, btnLabel: 'Phòng Đông'}
     ];

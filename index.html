@@ -5,7 +5,8 @@
 <meta charset="utf-8">
 <title>Bản đồ số Không gian văn hóa Hồ Chí Minh · Phường Cam Đường</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="shared/viet-fonts.css">
+<link rel="stylesheet" href="shared/viet-fonts.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="shared/viet-fonts.css"></noscript>
 <style>
   /* Một khung 3D toàn màn hình: cảnh 1 = bản đồ vệ tinh nghiêng 3D; cảnh 2 = phòng trưng bày 3D tự động tham quan */
   :root{
@@ -643,7 +644,7 @@
   </div>
 </div>
 <script type="text/plain" id="__INTRO_VID"></script>
-<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;window.__introStats={waits:0,stalls:0};var resolveReady;window.__introReadyPromise=new Promise(function(res){resolveReady=res;});var doneReady=false;var finishReady=function(){if(doneReady)return;doneReady=true;if(resolveReady)resolveReady();};setTimeout(finishReady,1800);var checkBuf=function(){try{if(v.readyState>=4){finishReady();return;}if(v.buffered&&v.buffered.length){var end=v.buffered.end(v.buffered.length-1);if(end>=6.0||(v.duration&&end>=v.duration*0.35))finishReady();}}catch(e){}};var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}checkBuf();};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});v.addEventListener('canplaythrough',finishReady,{once:true});v.addEventListener('progress',checkBuf);v.addEventListener('error',finishReady,{once:true});v.addEventListener('waiting',function(){window.__introStats.waits++;});v.addEventListener('stalled',function(){window.__introStats.stalls++;});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
+<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;window.__introStats={waits:0,stalls:0};var resolveReady;window.__introReadyPromise=new Promise(function(res){resolveReady=res;});var doneReady=false;var finishReady=function(){if(doneReady)return;doneReady=true;if(resolveReady)resolveReady();};window.__introCancelWait=finishReady;setTimeout(finishReady,2200);var checkBuf=function(){try{if(v.currentTime>=0.25&&v.readyState>=3){finishReady();}}catch(e){}};var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});v.addEventListener('timeupdate',checkBuf);v.addEventListener('progress',checkBuf);v.addEventListener('error',finishReady,{once:true});v.addEventListener('waiting',function(){window.__introStats.waits++;});v.addEventListener('stalled',function(){window.__introStats.stalls++;});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
 
 <aside class="dir-drawer" id="dirDrawer" aria-label="Danh sách 21 địa điểm tại Phường Cam Đường">
   <div class="dir-head">
@@ -1516,7 +1517,7 @@
           await worker(cur);
           done++;
           if (onChunkDone) onChunkDone(done, entries.length);
-          await new Promise(r => setTimeout(r, enteredMap ? 5 : 8));
+          await new Promise(r => setTimeout(r, enteredMap ? 0 : 4));
         }
       }
     };
@@ -1561,7 +1562,7 @@
       const p = z16pxToWorld(px16, py16);
       m.position.set(p.x + chunkUnits / 2, yPos, p.z + chunkUnits / 2);
       mapScene.add(m);
-    }, 1, onProgress);
+    }, 3, onProgress);
   }
   function buildWard(man, onProgress = null, subset = null) {
     const CH = 4;
@@ -1599,21 +1600,24 @@
     const pCore = runChunkBatch(entries.slice(0, coreCount), renderChunk, 2, onProgress);
     const restEntries = entries.slice(coreCount);
     return pCore.then(() => ({
-      startRest: () => (restEntries.length ? runChunkBatch(restEntries, renderChunk, 1, null) : Promise.resolve())
+      startRest: () => (restEntries.length ? runChunkBatch(restEntries, renderChunk, 4, null) : Promise.resolve())
     }));
   }
   function buildFar(layers) {
     const minZ = layers.length ? Math.min(...layers.map(x => x.z)) : 13;
     return Promise.all(layers.map((L, li) => {
-      const c = document.createElement('canvas'); c.width = L.nx * 256; c.height = L.ny * 256; const g = c.getContext('2d');
+      const fullW = L.nx * 256, fullH = L.ny * 256;
+      const sc = Math.min(1, 1536 / Math.max(1, fullW, fullH));
+      const c = document.createElement('canvas'); c.width = Math.round(fullW * sc); c.height = Math.round(fullH * sc); const g = c.getContext('2d');
       g.fillStyle = '#4a664c'; g.fillRect(0, 0, c.width, c.height);
       const jobs = [];
       if (L.img) jobs.push(tick(loadImg(L.img)).then(img => { if (img) g.drawImage(img, 0, 0, c.width, c.height); }));
       else for (let i = 0; i < L.nx; i++) for (let j = 0; j < L.ny; j++)
-        jobs.push(tick(loadImg(`tiles/${L.z}/${L.y0 + j}/${L.x0 + i}.jpg`)).then(img => { if (img) g.drawImage(img, i * 256, j * 256); }));
-      return Promise.all(jobs).then(() => {
+        jobs.push(tick(loadImg(`tiles/${L.z}/${L.y0 + j}/${L.x0 + i}.jpg`)).then(img => { if (img) g.drawImage(img, i * 256 * sc, j * 256 * sc, 256 * sc, 256 * sc); }));
+      return Promise.all(jobs).then(async () => {
+        if (li > 0) await new Promise(r => requestAnimationFrame(r));
         const f = Math.pow(2, 17 - L.z);
-        const w = c.width * f / 10, h = c.height * f / 10;
+        const w = fullW * f / 10, h = fullH * f / 10;
         const posX0 = (L.x0 * 256 * f - Z17.x0 * 256) / 10 - HALF;
         const posZ0 = (L.y0 * 256 * f - Z17.y0 * 256) / 10 - HALF;
         const isOutermost = L.z === minZ;
@@ -1624,8 +1628,8 @@
           // Làm mờ mềm dạng elip trên lớp ảnh vệ tinh ngoài cùng để xóa 4 cạnh & 4 góc bản đồ
           const cx = ((WARD_C.x - posX0) / w) * c.width;
           const cy = ((WARD_C.z - posZ0) / h) * c.height;
-          const rxMax = Math.max(400, Math.min(cx, c.width - cx) * 0.96);
-          const ryMax = Math.max(400, Math.min(cy, c.height - cy) * 0.96);
+          const rxMax = Math.max(200, Math.min(cx, c.width - cx) * 0.96);
+          const ryMax = Math.max(200, Math.min(cy, c.height - cy) * 0.96);
           const ratioY = ryMax / rxMax;
           g.translate(cx, cy);
           g.scale(1, ratioY);
@@ -7689,13 +7693,13 @@ vec3 potGlazeLin = diffuseColor.rgb;
     setTimeout(() => { holdDone = true; tryFinishIntro(); }, MIN_INTRO_MS);
   }
   if (btnIntroSkip) {
-    btnIntroSkip.onclick = () => tryFinishIntro(true);
+    btnIntroSkip.onclick = () => {
+      if (window.__introCancelWait) window.__introCancelWait();
+      tryFinishIntro(true);
+    };
   }
 
   (async () => {
-    await new Promise(r => requestAnimationFrame(() => r()));
-    // Ưu tiên băng thông và GPU để video mở đầu đệm mượt trước khi tải hàng loạt tile bản đồ và ảnh logo
-    if (window.__introReadyPromise) await window.__introReadyPromise;
     const [ring, man, far, hd] = await Promise.all([
       getJSON('ranh-gioi.json').catch(() => []),
       getJSON('tiles16.json').catch(() => null),
@@ -7704,43 +7708,54 @@ vec3 potGlazeLin = diffuseColor.rgb;
     ]);
     RING = Array.isArray(ring) ? ring : [];
     syncWardCenter();
-    const logoList = PLACES.filter(p => p.logo);
-    total = Math.max(1, logoList.length + (far || []).reduce((acc, L) => acc + (L.img ? 1 : L.nx * L.ny), 0));
-    const farP = buildFar(far || []);
-    const logosP = Promise.all(logoList.map(p => tick(loadImg(p.logo)).then(im => { if (im) logoImgs.set(p.id, im); })));
-    await Promise.all([
-      farP,
-      logosP,
-      document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]) : 0
-    ]);
-
-    await loadAdminState();
-    recordMapVisit();
-    applyIntroToDom();
     if (RING.length) buildBoundary();
-    refreshAllMedals();
     syncDrawerForPlace(activePlace);
     renderDirectory();
-
     if (location.hash === '#khong-gian-so') {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
     }
+    // Cho phép nhấn "Vào bản đồ" ngay tức thì, không phải chờ tải xong toàn bộ ảnh/logo
     coreReady = true;
-    if (btnIntroSkip) btnIntroSkip.hidden = false;
-    setBootProgress(0.32);
+    if (btnIntroSkip) {
+      btnIntroSkip.hidden = false;
+      btnIntroSkip.classList.add('ready');
+    }
 
+    await new Promise(r => requestAnimationFrame(() => r()));
+    if (window.__introReadyPromise) await window.__introReadyPromise;
+
+    const logoList = PLACES.filter(p => p.logo);
+    total = Math.max(1, logoList.length + (far || []).reduce((acc, L) => acc + (L.img ? 1 : L.nx * L.ny), 0));
+    const farP = buildFar(far || []);
+    const adminP = loadAdminState().then(() => {
+      recordMapVisit();
+      applyIntroToDom();
+      refreshAllMedals();
+      syncDrawerForPlace(activePlace);
+      renderDirectory();
+    });
+
+    setBootProgress(0.32);
     const hd17 = (hd && hd['17']) || [];
     const hd18 = (!IS_MOBILE && hd && hd['18']) ? hd['18'] : [];
-    const wardJob = man ? await buildWard(man, (d, tot) => setBootProgress(0.32 + (d / Math.max(1, tot)) * 0.68), 4) : {startRest: () => Promise.resolve()};
+    const wardP = man ? buildWard(man, (d, tot) => setBootProgress(0.32 + (d / Math.max(1, tot)) * 0.68), 4) : Promise.resolve({startRest: () => Promise.resolve()});
+    const [, , wardJob] = await Promise.all([
+      farP,
+      adminP,
+      wardP,
+      document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]) : 0
+    ]);
+    // Nạp 21 logo đơn vị sau khi lớp bản đồ chính đã sẵn sàng để không chiếm kết nối của video & gạch bản đồ
+    Promise.all(logoList.map(p => tick(loadImg(p.logo)).then(im => { if (im) logoImgs.set(p.id, im); })))
+      .then(() => { refreshAllMedals(); });
     setBootProgress(1.0);
     mapReady = true;
     tryFinishIntro();
-    // Chờ vào bản đồ rồi mới tải tiếp phần rìa, lớp HD & làm ấm tài nguyên phòng để video mở đầu luôn chạy mượt 100%
     await mapEnteredPromise;
-    prewarmRoomAssets();
     await wardJob.startRest();
     await buildHDLayer(17, hd17, -1.0, 5);
     if (hd18.length) await buildHDLayer(18, hd18, -0.3, 6);
+    prewarmRoomAssets();
   })();
 
   // ---------- Chuyển cảnh ----------

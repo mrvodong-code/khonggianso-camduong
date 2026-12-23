@@ -1,4 +1,5 @@
 import base64
+import gzip
 import hashlib
 import hmac
 import http.server
@@ -10,6 +11,7 @@ import re
 import secrets
 import socketserver
 import sqlite3
+import threading
 import time
 import urllib.parse
 
@@ -44,6 +46,9 @@ MIME_MAP = {
     ".woff2": "font/woff2",
     ".woff": "font/woff",
 }
+_GZIP_EXTS = {".html", ".htm", ".js", ".css", ".json", ".svg", ".txt", ".xml"}
+_GZIP_CACHE = {}
+_GZIP_LOCK = threading.Lock()
 
 
 def scrypt_hash(password: str, salt_hex: str) -> str:
@@ -216,10 +221,19 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
 
+    def _accepts_gzip(self) -> bool:
+        ae = self.headers.get("Accept-Encoding", "")
+        return "gzip" in ae.lower()
+
     def _send_json(self, status: int, obj, extra_headers=None, send_body: bool = True):
-        payload = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        use_gz = len(raw) >= 512 and self._accepts_gzip()
+        payload = gzip.compress(raw, compresslevel=5) if use_gz else raw
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        if use_gz:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self._send_security_headers()
@@ -231,9 +245,14 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(payload)
 
     def _send_text(self, status: int, text: str, cache_ctrl: str = "no-store", send_body: bool = True):
-        payload = text.encode("utf-8")
+        raw = text.encode("utf-8")
+        use_gz = len(raw) >= 512 and self._accepts_gzip()
+        payload = gzip.compress(raw, compresslevel=5) if use_gz else raw
         self.send_response(status)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
+        if use_gz:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", cache_ctrl)
         self._send_security_headers()
@@ -271,7 +290,8 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         return mt or "application/octet-stream"
 
     def _send_file(self, file_path: pathlib.Path, send_body: bool = True):
-        size = file_path.stat().st_size
+        st = file_path.stat()
+        size = st.st_size
         ctype = self._guess_mime(file_path)
         ext = file_path.suffix.lower()
         is_no_store = ext in (".html", ".htm") or file_path.name == "app-data.js"
@@ -295,6 +315,38 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
                     self.end_headers()
                     return
                 status = 206
+
+        if status == 200 and ext in _GZIP_EXTS and 512 <= size <= 4 * 1024 * 1024 and self._accepts_gzip():
+            cache_key = (str(file_path), st.st_mtime_ns, size)
+            with _GZIP_LOCK:
+                gz_payload = _GZIP_CACHE.get(cache_key)
+            if gz_payload is None:
+                gz_payload = gzip.compress(file_path.read_bytes(), compresslevel=6)
+                with _GZIP_LOCK:
+                    if len(_GZIP_CACHE) > 64:
+                        _GZIP_CACHE.clear()
+                    _GZIP_CACHE[cache_key] = gz_payload
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(gz_payload)))
+            self._send_security_headers()
+            if is_no_store:
+                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+                self.send_header("Pragma", "no-cache")
+                self.send_header("Expires", "0")
+            elif is_place_asset:
+                self.send_header("Cache-Control", "no-cache, must-revalidate")
+            else:
+                self.send_header("Cache-Control", "public, max-age=2592000")
+            self.end_headers()
+            if send_body:
+                try:
+                    self.wfile.write(gz_payload)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            return
 
         length = (end - start + 1) if size > 0 else 0
         self.send_response(status)

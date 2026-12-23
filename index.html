@@ -7722,24 +7722,46 @@ vec3 potGlazeLin = diffuseColor.rgb;
     RING = Array.isArray(ring) ? ring : [];
     syncWardCenter();
     if (RING.length) buildBoundary();
+    // Giải mã tức thì 21 logo nhúng sẵn từ bộ nhớ (0 request mạng) trước khi người dùng kịp nhấn "Vào bản đồ"
+    const logoList = PLACES.filter(p => p.logo);
+    const refreshSingleMedal = p => {
+      const pn = pins.find(x => x.p && x.p.id === p.id);
+      if (!pn) return;
+      const act = (activePlace && activePlace.id === p.id) || hoverPlaceId === p.id;
+      const k0 = `${p.id}:0`, k1 = `${p.id}:1`;
+      if (medalTexCache[k0] && medalTexCache[k0].dispose) medalTexCache[k0].dispose();
+      if (medalTexCache[k1] && medalTexCache[k1].dispose) medalTexCache[k1].dispose();
+      delete medalTexCache[k0]; delete medalTexCache[k1];
+      pn.sprite.material.map = getMedalTex(p, act);
+      pn.sprite.material.needsUpdate = true;
+    };
+    const inlineLogoP = Promise.all(logoList.filter(p => window.__ASSETS && window.__ASSETS[p.logo]).map(p =>
+      loadImg(p.logo).then(im => { if (im) { logoImgs.set(p.id, im); refreshSingleMedal(p); } })
+    ));
     syncDrawerForPlace(activePlace);
     renderDirectory();
     if (location.hash === '#khong-gian-so') {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
     }
-    // Cho phép nhấn "Vào bản đồ" ngay tức thì, không phải chờ tải xong toàn bộ ảnh/logo
+    // Cho phép nhấn "Vào bản đồ" ngay tức thì, không phải chờ tải xong toàn bộ ảnh/lớp bản đồ
     coreReady = true;
     if (btnIntroSkip) {
       btnIntroSkip.hidden = false;
       btnIntroSkip.classList.add('ready');
     }
 
+    await inlineLogoP;
     await new Promise(r => requestAnimationFrame(() => r()));
     if (window.__introReadyPromise) await window.__introReadyPromise;
 
-    const logoList = PLACES.filter(p => p.logo);
     total = Math.max(1, logoList.length + (far || []).reduce((acc, L) => acc + (L.img ? 1 : L.nx * L.ny), 0));
     const farP = buildFar(far || []);
+    const netLogos = logoList.filter(p => !(window.__ASSETS && window.__ASSETS[p.logo]));
+    if (netLogos.length) {
+      Promise.all(netLogos.map(p => tick(loadImg(p.logo)).then(im => { if (im) { logoImgs.set(p.id, im); refreshSingleMedal(p); } })));
+    } else {
+      loaded += logoList.length;
+    }
     const adminP = loadAdminState().then(() => {
       recordMapVisit();
       applyIntroToDom();
@@ -7758,9 +7780,6 @@ vec3 potGlazeLin = diffuseColor.rgb;
       wardP,
       document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]) : 0
     ]);
-    // Nạp 21 logo đơn vị sau khi lớp bản đồ chính đã sẵn sàng để không chiếm kết nối của video & gạch bản đồ
-    Promise.all(logoList.map(p => tick(loadImg(p.logo)).then(im => { if (im) logoImgs.set(p.id, im); })))
-      .then(() => { refreshAllMedals(); });
     setBootProgress(1.0);
     mapReady = true;
     // Biên dịch trước shader WebGL khi video đang chạy để lúc kết thúc chuyển ngay vào bản đồ không bị khựng khung cuối

@@ -7746,6 +7746,11 @@ vec3 potGlazeLin = diffuseColor.rgb;
       refreshAllMedals();
       syncDrawerForPlace(activePlace);
       renderDirectory();
+      if (mode === 'room' && activePlace && typeof invalidateAndRefreshRoom === 'function') {
+        invalidateAndRefreshRoom(activePlace.id);
+      } else {
+        builtRoomId = null;
+      }
     });
 
     setBootProgress(0.32);
@@ -8480,6 +8485,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
   async function pack(state){
     const memo=new Map(),size=524288;
     return transform(state,async s=>{
+      if(s.startsWith('api/media-bin/'))return s;
       if(!s.startsWith('data:')){if(s.startsWith('cd-media:'))throw Error('Chuỗi dành riêng cho lưu trữ');return s}
       if(!/^data:(image\/(png|jpe?g|webp|gif|avif|bmp)|audio\/[a-z0-9.+-]+|video\/[a-z0-9.+-]+|application\/octet-stream);base64,[a-z0-9+/=]+$/i.test(s))throw Error('Định dạng ảnh, nhạc hoặc video không hỗ trợ');
       if(memo.has(s))return memo.get(s);
@@ -8496,17 +8502,22 @@ vec3 potGlazeLin = diffuseColor.rgb;
       const key='cd-media:'+ids.join(',');memo.set(s,key);return key
     })
   }
-  async function getMapData(id){
-    const r=await api('map'+(id?'?version='+id:''));
-    const memo=new Map();
-    r.state=await transform(r.state,async s=>{
-      if(!s.startsWith('cd-media:'))return s;
-      if(memo.has(s))return memo.get(s);
-      const ids=s.slice(9).split(',');let data='';
-      for(let i=0;i<ids.length;i+=40)data+=await api('media?v='+r.id+'&h='+ids.slice(i,i+40).join(','));
-      if(!/^data:(image|video|audio|application)\/[a-z0-9.+-]+;base64,/i.test(data))throw Error('Tệp đa phương tiện không hợp lệ');
-      memo.set(s,data);return data
-    });
+  async function getMapData(id, rawMode = false){
+    const q = [];
+    if (id) q.push('version=' + id);
+    if (rawMode) q.push('raw=1');
+    const r = await api('map' + (q.length ? '?' + q.join('&') : ''));
+    if (rawMode) {
+      const memo=new Map();
+      r.state=await transform(r.state,async s=>{
+        if(!s.startsWith('cd-media:'))return s;
+        if(memo.has(s))return memo.get(s);
+        const ids=s.slice(9).split(',');let data='';
+        for(let i=0;i<ids.length;i+=40)data+=await api('media?v='+r.id+'&h='+ids.slice(i,i+40).join(','));
+        if(!/^data:(image|video|audio|application)\/[a-z0-9.+-]+;base64,/i.test(data))throw Error('Tệp đa phương tiện không hợp lệ');
+        memo.set(s,data);return data
+      });
+    }
     if(r.state&&!validState(r.state))throw Error('Bản đồ sai định dạng');
     return r
   }
@@ -8540,7 +8551,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
     if(stats!=null&&confirm('Khôi phục cả thống kê riêng trên trình duyệt này?'))try{localStorage.setItem(STATS_KEY,stats)}catch{alert('Không thể ghi thống kê cục bộ.')}
     location.reload()
   }
-  if($('cdBackup'))$('cdBackup').onclick=()=>downloadState();
+  if($('cdBackup'))$('cdBackup').onclick=async()=>{try{const r=await getMapData(revision,true);downloadState(r.state||adminState)}catch{downloadState()}};
   if($('cdImport'))$('cdImport').onclick=()=>$('cdFile').click();
   if($('cdFile'))$('cdFile').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -8553,7 +8564,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       if(!old.length)return alert('Chưa có phiên bản khác.');
       const n=prompt('Nhập số bản cần phục hồi\n'+old.map(r=>r.id+' • '+new Date(r.ts).toLocaleString('vi-VN')).join('\n'),String(old[0].id));
       if(!n)return;if(!old.some(r=>r.id===Number(n)))throw Error('Số bản không hợp lệ');
-      await restoreState((await getMapData(Number(n))).state,null,'Bản '+n)
+      await restoreState((await getMapData(Number(n), true)).state,null,'Bản '+n)
     }catch(e){alert(e.message)}
   };
   async function legacy(){

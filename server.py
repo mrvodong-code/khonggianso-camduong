@@ -18,11 +18,17 @@ import urllib.parse
 APP_DIR = pathlib.Path(__file__).resolve().parent
 DATA_DIR = pathlib.Path(os.environ.get("DATA_DIR", "/app/data")).resolve()
 ASSETS_DATA_DIR = DATA_DIR / "assets"
+MEDIA_CACHE_DIR = DATA_DIR / "_media_cache"
 DB_PATH = DATA_DIR / "camduong.sqlite"
 SECRET_PATH = DATA_DIR / ".session_secret"
 PORT = int(os.environ.get("PORT", "8080"))
 
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+MID_RE = re.compile(r"^[0-9a-f]{24}$")
+MEDIA_BIN_RE = re.compile(r"^api/media-bin/([0-9a-f]{24})$")
+DATA_URL_HDR_RE = re.compile(r"^data:([a-z0-9.+-]+/[a-z0-9.+-]+);base64,", re.I)
+_MEDIA_CACHE_LOCK = threading.Lock()
+_MEDIA_REFS_MEM = {}
 COOKIE_NAME = "cd_sess"
 SESSION_TTL_SEC = 7 * 24 * 3600
 MAX_JSON_BODY = 32 * 1024 * 1024
@@ -186,6 +192,120 @@ def collect_media_hashes(val, out_set: set):
             collect_media_hashes(v, out_set)
 
 
+def register_media_ref(cd_str: str) -> str:
+    """Register cd-media:<hashes> -> short 24-hex opaque id for HTTP 206 streaming."""
+    mid = hashlib.sha256(cd_str.encode("utf-8")).hexdigest()[:24]
+    hashes_str = cd_str[9:]
+    with _MEDIA_CACHE_LOCK:
+        _MEDIA_REFS_MEM[mid] = hashes_str
+        MEDIA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        ref_file = MEDIA_CACHE_DIR / f"{mid}.hashes"
+        if not ref_file.is_file():
+            tmp = ref_file.with_suffix(".hashes.tmp")
+            tmp.write_text(hashes_str, encoding="utf-8")
+            os.replace(tmp, ref_file)
+    return f"api/media-bin/{mid}"
+
+
+def resolve_media_ref(mid: str):
+    if not MID_RE.match(mid):
+        return None
+    with _MEDIA_CACHE_LOCK:
+        h_str = _MEDIA_REFS_MEM.get(mid)
+    if h_str:
+        return h_str
+    ref_file = MEDIA_CACHE_DIR / f"{mid}.hashes"
+    if ref_file.is_file():
+        h_str = ref_file.read_text(encoding="utf-8").strip()
+        with _MEDIA_CACHE_LOCK:
+            _MEDIA_REFS_MEM[mid] = h_str
+        return h_str
+    return None
+
+
+def rewrite_state_to_media_urls(val):
+    if isinstance(val, str):
+        if val.startswith("cd-media:"):
+            return register_media_ref(val)
+        return val
+    if isinstance(val, list):
+        return [rewrite_state_to_media_urls(x) for x in val]
+    if isinstance(val, dict):
+        return {rewrite_state_to_media_urls(k): rewrite_state_to_media_urls(v) for k, v in val.items()}
+    return val
+
+
+def restore_media_urls_to_cd(val):
+    if isinstance(val, str):
+        m = MEDIA_BIN_RE.match(val)
+        if m:
+            h_str = resolve_media_ref(m.group(1))
+            if not h_str:
+                raise ValueError("Tham chiếu tệp đa phương tiện không tồn tại.")
+            return "cd-media:" + h_str
+        return val
+    if isinstance(val, list):
+        return [restore_media_urls_to_cd(x) for x in val]
+    if isinstance(val, dict):
+        return {restore_media_urls_to_cd(k): restore_media_urls_to_cd(v) for k, v in val.items()}
+    return val
+
+
+def materialize_media_bin(mid: str):
+    """Decode base64 SQLite chunks once into binary file on disk for instant HTTP 206 streaming."""
+    h_str = resolve_media_ref(mid)
+    if not h_str:
+        return None, None
+    MEDIA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    bin_path = MEDIA_CACHE_DIR / f"{mid}.bin"
+    mime_path = MEDIA_CACHE_DIR / f"{mid}.mime"
+    if bin_path.is_file() and mime_path.is_file():
+        return bin_path, mime_path.read_text(encoding="utf-8").strip() or "application/octet-stream"
+
+    hashes = [h for h in h_str.split(",") if h]
+    if not hashes or not all(HEX64_RE.match(h) for h in hashes):
+        return None, None
+
+    with _MEDIA_CACHE_LOCK:
+        if bin_path.is_file() and mime_path.is_file():
+            return bin_path, mime_path.read_text(encoding="utf-8").strip() or "application/octet-stream"
+        con = get_db()
+        try:
+            parts = []
+            for i in range(0, len(hashes), 40):
+                batch = hashes[i : i + 40]
+                ph = ",".join("?" for _ in batch)
+                rows = {
+                    r[0]: (r[1].decode("utf-8") if isinstance(r[1], (bytes, bytearray)) else str(r[1]))
+                    for r in con.execute(f"SELECT h, b FROM chunks WHERE h IN ({ph})", batch).fetchall()
+                }
+                for h in batch:
+                    if h not in rows:
+                        return None, None
+                    parts.append(rows[h])
+        finally:
+            con.close()
+
+        joined = "".join(parts)
+        m = DATA_URL_HDR_RE.match(joined)
+        if not m:
+            return None, None
+        mime = m.group(1).lower()
+        b64_body = joined[m.end() :]
+        try:
+            raw_bytes = base64.b64decode(b64_body)
+        except Exception:
+            return None, None
+
+        tmp_bin = bin_path.with_suffix(".bin.tmp")
+        tmp_mime = mime_path.with_suffix(".mime.tmp")
+        tmp_bin.write_bytes(raw_bytes)
+        tmp_mime.write_text(mime, encoding="utf-8")
+        os.replace(tmp_bin, bin_path)
+        os.replace(tmp_mime, mime_path)
+        return bin_path, mime
+
+
 def resolve_file(rel_path: str):
     """Serve app code & static assets from APP_DIR (fallback to DATA_DIR/assets if present)."""
     clean = rel_path.lstrip("/")
@@ -289,13 +409,13 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         mt, _ = mimetypes.guess_type(str(path))
         return mt or "application/octet-stream"
 
-    def _send_file(self, file_path: pathlib.Path, send_body: bool = True):
+    def _send_file(self, file_path: pathlib.Path, send_body: bool = True, override_ctype=None, override_cache=None):
         st = file_path.stat()
         size = st.st_size
-        ctype = self._guess_mime(file_path)
+        ctype = override_ctype or self._guess_mime(file_path)
         ext = file_path.suffix.lower()
-        is_no_store = ext in (".html", ".htm") or file_path.name == "app-data.js"
-        is_place_asset = "places" in file_path.parts
+        is_no_store = (override_cache is None) and (ext in (".html", ".htm") or file_path.name == "app-data.js")
+        is_place_asset = (override_cache is None) and ("places" in file_path.parts)
 
         range_hdr = self.headers.get("Range")
         start = 0
@@ -316,7 +436,7 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
                     return
                 status = 206
 
-        if status == 200 and ext in _GZIP_EXTS and 512 <= size <= 4 * 1024 * 1024 and self._accepts_gzip():
+        if status == 200 and override_cache is None and ext in _GZIP_EXTS and 512 <= size <= 4 * 1024 * 1024 and self._accepts_gzip():
             cache_key = (str(file_path), st.st_mtime_ns, size)
             with _GZIP_LOCK:
                 gz_payload = _GZIP_CACHE.get(cache_key)
@@ -356,7 +476,9 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         self._send_security_headers()
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-        if is_no_store:
+        if override_cache:
+            self.send_header("Cache-Control", override_cache)
+        elif is_no_store:
             self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
             self.send_header("Pragma", "no-cache")
             self.send_header("Expires", "0")
@@ -502,6 +624,7 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
                 state = body.get("state")
                 if not isinstance(state, dict) or not isinstance(state.get("overrides"), dict) or not isinstance(state.get("customPlaces"), list):
                     raise ValueError()
+                state = restore_media_urls_to_cd(state)
             except Exception:
                 return self._send_json(400, {"error": "Cấu trúc dữ liệu lưu không hợp lệ."})
 
@@ -553,6 +676,7 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
 
         if req_path == "/api/map":
             ver_str = (qs.get("version") or [""])[0]
+            want_raw = (qs.get("raw") or [""])[0] == "1"
             try:
                 con = get_db()
                 try:
@@ -564,9 +688,24 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
                     con.close()
                 if not row:
                     return self._send_json(200, {"id": 0, "state": None}, send_body=send_body)
-                return self._send_json(200, {"id": row[0], "state": json.loads(row[1])}, send_body=send_body)
+                st_obj = json.loads(row[1])
+                if not want_raw and st_obj:
+                    st_obj = rewrite_state_to_media_urls(st_obj)
+                return self._send_json(200, {"id": row[0], "state": st_obj}, send_body=send_body)
             except Exception:
                 return self._send_json(200, {"id": 0, "state": None}, send_body=send_body)
+
+        if req_path.startswith("/api/media-bin/"):
+            mid = req_path[len("/api/media-bin/") :].strip("/")
+            bin_path, mime = materialize_media_bin(mid)
+            if not bin_path:
+                return self._send_text(404, "Not Found", send_body=send_body)
+            return self._send_file(
+                bin_path,
+                send_body=send_body,
+                override_ctype=mime,
+                override_cache="public, max-age=31536000, immutable",
+            )
 
         if req_path == "/api/media":
             h_param = (qs.get("h") or [""])[0]

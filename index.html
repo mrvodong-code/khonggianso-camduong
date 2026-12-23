@@ -628,7 +628,7 @@
 
 <div class="fade" id="fade"></div>
 <div class="loading" id="loading">
-  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=21" muted autoplay playsinline preload="auto"></video>
+  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=30" muted autoplay playsinline preload="auto"></video>
   <div class="intro-scrim"></div>
   <div class="intro-head">
     <div class="load-eyebrow">Đảng ủy Phường Cam Đường</div>
@@ -643,7 +643,7 @@
   </div>
 </div>
 <script type="text/plain" id="__INTRO_VID"></script>
-<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
+<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;window.__introStats={waits:0,stalls:0};var resolveReady;window.__introReadyPromise=new Promise(function(res){resolveReady=res;});var doneReady=false;var finishReady=function(){if(doneReady)return;doneReady=true;if(resolveReady)resolveReady();};setTimeout(finishReady,1800);var checkBuf=function(){try{if(v.readyState>=4){finishReady();return;}if(v.buffered&&v.buffered.length){var end=v.buffered.end(v.buffered.length-1);if(end>=6.0||(v.duration&&end>=v.duration*0.35))finishReady();}}catch(e){}};var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}checkBuf();};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});v.addEventListener('canplaythrough',finishReady,{once:true});v.addEventListener('progress',checkBuf);v.addEventListener('error',finishReady,{once:true});v.addEventListener('waiting',function(){window.__introStats.waits++;});v.addEventListener('stalled',function(){window.__introStats.stalls++;});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
 
 <aside class="dir-drawer" id="dirDrawer" aria-label="Danh sách 21 địa điểm tại Phường Cam Đường">
   <div class="dir-head">
@@ -7694,6 +7694,8 @@ vec3 potGlazeLin = diffuseColor.rgb;
 
   (async () => {
     await new Promise(r => requestAnimationFrame(() => r()));
+    // Ưu tiên băng thông và GPU để video mở đầu đệm mượt trước khi tải hàng loạt tile bản đồ và ảnh logo
+    if (window.__introReadyPromise) await window.__introReadyPromise;
     const [ring, man, far, hd] = await Promise.all([
       getJSON('ranh-gioi.json').catch(() => []),
       getJSON('tiles16.json').catch(() => null),
@@ -7729,13 +7731,13 @@ vec3 potGlazeLin = diffuseColor.rgb;
 
     const hd17 = (hd && hd['17']) || [];
     const hd18 = (!IS_MOBILE && hd && hd['18']) ? hd['18'] : [];
-    const wardJob = man ? await buildWard(man, (d, tot) => setBootProgress(0.32 + (d / Math.max(1, tot)) * 0.68), 6) : {startRest: () => Promise.resolve()};
+    const wardJob = man ? await buildWard(man, (d, tot) => setBootProgress(0.32 + (d / Math.max(1, tot)) * 0.68), 4) : {startRest: () => Promise.resolve()};
     setBootProgress(1.0);
     mapReady = true;
     tryFinishIntro();
-    prewarmRoomAssets();
-    // Chờ vào bản đồ rồi mới tải tiếp phần rìa & lớp HD để video mở đầu luôn chạy mượt 100%
+    // Chờ vào bản đồ rồi mới tải tiếp phần rìa, lớp HD & làm ấm tài nguyên phòng để video mở đầu luôn chạy mượt 100%
     await mapEnteredPromise;
+    prewarmRoomAssets();
     await wardJob.startRest();
     await buildHDLayer(17, hd17, -1.0, 5);
     if (hd18.length) await buildHDLayer(18, hd18, -0.3, 6);

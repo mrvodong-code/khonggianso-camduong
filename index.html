@@ -7532,12 +7532,12 @@ vec3 potGlazeLin = diffuseColor.rgb;
 
   let currentTierFilter = 'all', currentSearch = '';
   function renderDirectory() {
-    const q = currentSearch.trim().toLowerCase();
+    const q = String(currentSearch || '').trim().toLowerCase();
     const list = PLACES.filter(p => {
       if (currentTierFilter === 'edu' && p.category !== 'Cơ sở giáo dục') return false;
       if (currentTierFilter === 'civic' && p.category !== 'Khu dân cư' && p.category !== 'Doanh nghiệp') return false;
       if (currentTierFilter === 'landmark' && p.tier !== 'landmark') return false;
-      if (q && !(`${p.name} ${p.modelName} ${p.address}`.toLowerCase().includes(q))) return false;
+      if (q && !(`${p.name || ''} ${p.modelName || ''} ${p.address || ''}`.toLowerCase().includes(q))) return false;
       return true;
     });
     $('dirList').innerHTML = list.map(p => {
@@ -8139,7 +8139,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       if (hasGalleryRoom(activePlace || PLACES[0])) enterRoom(false);
       else { $('drawer').classList.add('open'); $('drawerX').focus(); }
     }
-    if (mode === 'room') {
+    if (mode === 'room' && e.key) {
       const k = e.key.toLowerCase();
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
         roomKeys.add(k); setTour(false);
@@ -8147,7 +8147,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       }
     }
   });
-  window.addEventListener('keyup', e => roomKeys.delete(e.key.toLowerCase()));
+  window.addEventListener('keyup', e => { if (e.key) roomKeys.delete(e.key.toLowerCase()); });
   window.addEventListener('blur', () => roomKeys.clear());
 
   // ---------- Giao diện Phòng Trưng Bày, Khung ảnh bảo tàng & Lightbox ----------
@@ -8227,8 +8227,8 @@ vec3 potGlazeLin = diffuseColor.rgb;
   function renderDocBody(q = '') {
     const doc = OFFICIAL_DOCS[activeDocKey]; if (!doc) return;
     $('docTitle').textContent = doc.title;
-    const kw = q.trim().toLowerCase();
-    const list = doc.sections.filter(s => !kw || (s.h + ' ' + s.p).toLowerCase().includes(kw));
+    const kw = String(q || '').trim().toLowerCase();
+    const list = doc.sections.filter(s => !kw || (`${s.h || ''} ${s.p || ''}`).toLowerCase().includes(kw));
     $('docBody').innerHTML = list.length
       ? list.map(s => `<div class="doc-sec"><h4>${s.h}</h4><p style="white-space:pre-line">${s.p}</p></div>`).join('')
       : '<p style="padding:12px;color:#6e0b10">Không tìm thấy nội dung phù hợp từ khóa tìm kiếm.</p>';

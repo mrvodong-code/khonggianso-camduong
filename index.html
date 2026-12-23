@@ -5,8 +5,7 @@
 <meta charset="utf-8">
 <title>Bản đồ số Không gian văn hóa Hồ Chí Minh · Phường Cam Đường</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="shared/viet-fonts.css" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="shared/viet-fonts.css"></noscript>
+<link rel="stylesheet" href="shared/viet-fonts.css">
 <style>
   /* Một khung 3D toàn màn hình: cảnh 1 = bản đồ vệ tinh nghiêng 3D; cảnh 2 = phòng trưng bày 3D tự động tham quan */
   :root{
@@ -629,7 +628,7 @@
 
 <div class="fade" id="fade"></div>
 <div class="loading" id="loading">
-  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=38" muted autoplay playsinline preload="auto"></video>
+  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=21" muted autoplay playsinline preload="auto"></video>
   <div class="intro-scrim"></div>
   <div class="intro-head">
     <div class="load-eyebrow">Đảng ủy Phường Cam Đường</div>
@@ -644,7 +643,7 @@
   </div>
 </div>
 <script type="text/plain" id="__INTRO_VID"></script>
-<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;window.__introStats={waits:0,stalls:0};window.__introEnded=false;var resolveReady;window.__introReadyPromise=new Promise(function(res){resolveReady=res;});var doneReady=false;var finishReady=function(){if(doneReady)return;doneReady=true;if(resolveReady)resolveReady();};window.__introCancelWait=finishReady;setTimeout(finishReady,1600);var fireEnded=function(){if(window.__introEnded)return;window.__introEnded=true;if(window.__onIntroEnded)window.__onIntroEnded();};var checkBuf=function(){try{if(v.ended||(v.duration&&v.currentTime>=v.duration-0.12)){fireEnded();return;}if(v.currentTime>=0.25&&v.readyState>=3){finishReady();}}catch(e){}};var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});v.addEventListener('timeupdate',checkBuf);v.addEventListener('progress',checkBuf);v.addEventListener('ended',fireEnded,{once:true});v.addEventListener('error',function(){finishReady();fireEnded();},{once:true});v.addEventListener('waiting',function(){window.__introStats.waits++;});v.addEventListener('stalled',function(){window.__introStats.stalls++;});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
+<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
 
 <aside class="dir-drawer" id="dirDrawer" aria-label="Danh sách 21 địa điểm tại Phường Cam Đường">
   <div class="dir-head">
@@ -1517,7 +1516,7 @@
           await worker(cur);
           done++;
           if (onChunkDone) onChunkDone(done, entries.length);
-          await new Promise(r => setTimeout(r, enteredMap ? 0 : 4));
+          await new Promise(r => setTimeout(r, enteredMap ? 5 : 8));
         }
       }
     };
@@ -1562,7 +1561,7 @@
       const p = z16pxToWorld(px16, py16);
       m.position.set(p.x + chunkUnits / 2, yPos, p.z + chunkUnits / 2);
       mapScene.add(m);
-    }, 2, onProgress);
+    }, 1, onProgress);
   }
   function buildWard(man, onProgress = null, subset = null) {
     const CH = 4;
@@ -1600,7 +1599,7 @@
     const pCore = runChunkBatch(entries.slice(0, coreCount), renderChunk, 2, onProgress);
     const restEntries = entries.slice(coreCount);
     return pCore.then(() => ({
-      startRest: () => (restEntries.length ? runChunkBatch(restEntries, renderChunk, 4, null) : Promise.resolve())
+      startRest: () => (restEntries.length ? runChunkBatch(restEntries, renderChunk, 1, null) : Promise.resolve())
     }));
   }
   function buildFar(layers) {
@@ -7533,12 +7532,12 @@ vec3 potGlazeLin = diffuseColor.rgb;
 
   let currentTierFilter = 'all', currentSearch = '';
   function renderDirectory() {
-    const q = String(currentSearch || '').trim().toLowerCase();
+    const q = currentSearch.trim().toLowerCase();
     const list = PLACES.filter(p => {
       if (currentTierFilter === 'edu' && p.category !== 'Cơ sở giáo dục') return false;
       if (currentTierFilter === 'civic' && p.category !== 'Khu dân cư' && p.category !== 'Doanh nghiệp') return false;
       if (currentTierFilter === 'landmark' && p.tier !== 'landmark') return false;
-      if (q && !(`${p.name || ''} ${p.modelName || ''} ${p.address || ''}`.toLowerCase().includes(q))) return false;
+      if (q && !(`${p.name} ${p.modelName} ${p.address}`.toLowerCase().includes(q))) return false;
       return true;
     });
     $('dirList').innerHTML = list.map(p => {
@@ -7680,36 +7679,21 @@ vec3 potGlazeLin = diffuseColor.rgb;
 
   const tryFinishIntro = (forceSkip = false) => {
     if (enteredMap) return;
-    const iv = $('introVid');
-    const vidEnded = !!(window.__introEnded || (iv && (iv.ended || (iv.duration && iv.currentTime >= iv.duration - 0.12))));
-    if (vidEnded) holdDone = true;
     syncIntroUi();
-    if ((forceSkip || vidEnded) && coreReady) { enterLoadedMap(); return; }
+    if (forceSkip && coreReady) { enterLoadedMap(); return; }
     if (mapReady && holdDone) enterLoadedMap();
   };
 
-  window.__onIntroEnded = () => { holdDone = true; tryFinishIntro(true); };
-  if (window.__introEnded) holdDone = true;
-
   if (!reduce) {
-    introTicker = setInterval(() => tryFinishIntro(false), 120);
-    setTimeout(() => {
-      const iv = $('introVid');
-      if (!iv || iv.error || iv.ended || iv.paused || iv.readyState < 2 || (iv.duration && iv.currentTime >= iv.duration - 0.25)) {
-        holdDone = true; tryFinishIntro(true);
-      } else {
-        setTimeout(() => { holdDone = true; tryFinishIntro(true); }, 3500);
-      }
-    }, Math.max(0, MIN_INTRO_MS - performance.now()));
+    introTicker = setInterval(syncIntroUi, 250);
+    setTimeout(() => { holdDone = true; tryFinishIntro(); }, MIN_INTRO_MS);
   }
   if (btnIntroSkip) {
-    btnIntroSkip.onclick = () => {
-      if (window.__introCancelWait) window.__introCancelWait();
-      tryFinishIntro(true);
-    };
+    btnIntroSkip.onclick = () => tryFinishIntro(true);
   }
 
   (async () => {
+    await new Promise(r => requestAnimationFrame(() => r()));
     const [ring, man, far, hd] = await Promise.all([
       getJSON('ranh-gioi.json').catch(() => []),
       getJSON('tiles16.json').catch(() => null),
@@ -7718,58 +7702,43 @@ vec3 potGlazeLin = diffuseColor.rgb;
     ]);
     RING = Array.isArray(ring) ? ring : [];
     syncWardCenter();
+    const logoList = PLACES.filter(p => p.logo);
+    total = Math.max(1, logoList.length + (far || []).reduce((acc, L) => acc + (L.img ? 1 : L.nx * L.ny), 0));
+    const farP = buildFar(far || []);
+    const logosP = Promise.all(logoList.map(p => tick(loadImg(p.logo)).then(im => { if (im) logoImgs.set(p.id, im); })));
+    await Promise.all([
+      farP,
+      logosP,
+      document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]) : 0
+    ]);
+
+    await loadAdminState();
+    recordMapVisit();
+    applyIntroToDom();
     if (RING.length) buildBoundary();
+    refreshAllMedals();
     syncDrawerForPlace(activePlace);
     renderDirectory();
+
     if (location.hash === '#khong-gian-so') {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
     }
     coreReady = true;
-    if (btnIntroSkip) {
-      btnIntroSkip.hidden = false;
-      btnIntroSkip.classList.add('ready');
-    }
-
-    await new Promise(r => requestAnimationFrame(() => r()));
-    if (window.__introReadyPromise) await window.__introReadyPromise;
-
-    const logoList = PLACES.filter(p => p.logo);
-    total = Math.max(1, logoList.length + (far || []).reduce((acc, L) => acc + (L.img ? 1 : L.nx * L.ny), 0));
-    const farP = buildFar(far || []);
-    const adminP = loadAdminState().then(() => {
-      recordMapVisit();
-      applyIntroToDom();
-      refreshAllMedals();
-      syncDrawerForPlace(activePlace);
-      renderDirectory();
-    });
-
+    if (btnIntroSkip) btnIntroSkip.hidden = false;
     setBootProgress(0.32);
+
     const hd17 = (hd && hd['17']) || [];
     const hd18 = (!IS_MOBILE && hd && hd['18']) ? hd['18'] : [];
-    const wardP = man ? buildWard(man, (d, tot) => setBootProgress(0.32 + (d / Math.max(1, tot)) * 0.68), 4) : Promise.resolve({startRest: () => Promise.resolve()});
-    const [, , wardJob] = await Promise.all([
-      farP,
-      adminP,
-      wardP,
-      document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]) : 0
-    ]);
-    Promise.all(logoList.map(p => tick(loadImg(p.logo)).then(im => { if (im) logoImgs.set(p.id, im); })))
-      .then(() => { refreshAllMedals(); });
+    const wardJob = man ? await buildWard(man, (d, tot) => setBootProgress(0.32 + (d / Math.max(1, tot)) * 0.68), 6) : {startRest: () => Promise.resolve()};
     setBootProgress(1.0);
     mapReady = true;
-    try {
-      applyOrbit();
-      updatePinOverlay();
-      if (typeof renderer.compile === 'function') renderer.compile(mapScene, mapCam);
-      renderer.render(mapScene, mapCam);
-    } catch (e) {}
     tryFinishIntro();
+    prewarmRoomAssets();
+    // Chờ vào bản đồ rồi mới tải tiếp phần rìa & lớp HD để video mở đầu luôn chạy mượt 100%
     await mapEnteredPromise;
     await wardJob.startRest();
     await buildHDLayer(17, hd17, -1.0, 5);
     if (hd18.length) await buildHDLayer(18, hd18, -0.3, 6);
-    prewarmRoomAssets();
   })();
 
   // ---------- Chuyển cảnh ----------
@@ -8170,7 +8139,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       if (hasGalleryRoom(activePlace || PLACES[0])) enterRoom(false);
       else { $('drawer').classList.add('open'); $('drawerX').focus(); }
     }
-    if (mode === 'room' && e.key) {
+    if (mode === 'room') {
       const k = e.key.toLowerCase();
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
         roomKeys.add(k); setTour(false);
@@ -8178,7 +8147,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       }
     }
   });
-  window.addEventListener('keyup', e => { if (e.key) roomKeys.delete(e.key.toLowerCase()); });
+  window.addEventListener('keyup', e => roomKeys.delete(e.key.toLowerCase()));
   window.addEventListener('blur', () => roomKeys.clear());
 
   // ---------- Giao diện Phòng Trưng Bày, Khung ảnh bảo tàng & Lightbox ----------
@@ -8258,8 +8227,8 @@ vec3 potGlazeLin = diffuseColor.rgb;
   function renderDocBody(q = '') {
     const doc = OFFICIAL_DOCS[activeDocKey]; if (!doc) return;
     $('docTitle').textContent = doc.title;
-    const kw = String(q || '').trim().toLowerCase();
-    const list = doc.sections.filter(s => !kw || (`${s.h || ''} ${s.p || ''}`).toLowerCase().includes(kw));
+    const kw = q.trim().toLowerCase();
+    const list = doc.sections.filter(s => !kw || (s.h + ' ' + s.p).toLowerCase().includes(kw));
     $('docBody').innerHTML = list.length
       ? list.map(s => `<div class="doc-sec"><h4>${s.h}</h4><p style="white-space:pre-line">${s.p}</p></div>`).join('')
       : '<p style="padding:12px;color:#6e0b10">Không tìm thấy nội dung phù hợp từ khóa tìm kiếm.</p>';

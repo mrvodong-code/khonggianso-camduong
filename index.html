@@ -890,6 +890,7 @@
         <div class="adm-actions" style="margin-top:12px">
           <button class="adm-btn prim" id="admSaveUnit" type="button">💾 Lưu &amp; Áp dụng ngay</button>
           <button class="adm-btn" id="admGoUnit" type="button">🏛 Vào xem phòng đơn vị này</button>
+          <button class="adm-btn danger" id="admResetUnit" type="button" title="Chỉ khôi phục đơn vị đang chọn về mặc định V28 (giữ nguyên các đơn vị khác)">↺ Khôi phục riêng đơn vị này</button>
           <span id="admUnitMsg" style="font-size:12.5px;color:#146c43;font-weight:600"></span>
         </div>
       </div>
@@ -9231,6 +9232,21 @@ vec3 potGlazeLin = diffuseColor.rgb;
     if (mode === 'map') enterRoom(false);
     else if (activePlace) { await buildRoomForPlace(activePlace, true); showStop(0, false); }
   };
+  if ($('admResetUnit')) {
+    $('admResetUnit').onclick = async () => {
+      if (adminNewMode) return;
+      const pid = $('admUnitSel') ? $('admUnitSel').value : '';
+      if (!pid) return;
+      const curP = PLACES.find(x => x.id === pid);
+      const label = curP ? (curP.name || pid) : pid;
+      if (!confirm(`Khôi phục toàn bộ thông tin, ảnh, video và âm thanh của "${label}" về mặc định ban đầu (V28)? Các đơn vị khác vẫn giữ nguyên.`)) return;
+      if (adminState.overrides && adminState.overrides[pid]) delete adminState.overrides[pid];
+      adminState.customPlaces = (adminState.customPlaces || []).filter(x => x.id !== pid);
+      await saveAdminState();
+      $('admUnitMsg').textContent = `✓ Đã khôi phục riêng "${label}" về mặc định! Đang tải lại…`;
+      location.reload();
+    };
+  }
   function resizeImgFile(file, maxDim = 1600) {
     return new Promise((res, rej) => {
       const r = new FileReader();

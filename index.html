@@ -7075,33 +7075,22 @@ vec3 potGlazeLin = diffuseColor.rgb;
     const ct = place.customTexts || {};
     const isLm = place.tier === 'landmark';
     g.font = 'italic 600 44px "Noto Serif", Georgia, serif'; g.fillStyle = txtTop;
-    g.fillText(ct.signTop || (isLm ? 'Địa điểm tiêu biểu · Phường Cam Đường' : 'Không gian văn hóa Hồ Chí Minh'), tx, 118);
+    g.fillText(ct.signTop || (isLm ? 'Địa điểm tiêu biểu · Phường Cam Đường' : 'Không gian văn hóa Hồ Chí Minh'), tx, 148);
 
     const dispName = (ct.signName || place.name || '').toUpperCase();
     let nfs = isLm ? 76 : 66;
     g.font = `700 ${nfs}px "Noto Serif", Georgia, serif`;
     while (nfs > 38 && g.measureText(dispName).width > maxW) { nfs -= 2; g.font = `700 ${nfs}px "Noto Serif", Georgia, serif`; }
     g.fillStyle = txtMain;
-    g.fillText(dispName, tx, 206);
+    g.fillText(dispName, tx, 242);
 
     const beautyLine = ct.signSub || th.label || place.modelName || '';
     let bfs = 35;
     g.font = `700 ${bfs}px "Be Vietnam Pro", Arial, sans-serif`;
     while (bfs > 22 && g.measureText(beautyLine).width > maxW) { bfs -= 1; g.font = `700 ${bfs}px "Be Vietnam Pro", Arial, sans-serif`; }
     g.fillStyle = txtSub;
-    g.fillText(beautyLine, tx, 286);
+    g.fillText(beautyLine, tx, 324);
 
-    // Dải chân motto đặc trưng từng trường/đơn vị
-    const tagTxt = `★  ${ct.signBadge || place.modelName || place.category}  ★`;
-    let tfs = 26;
-    const tagMaxW = maxW * .96 - 64;
-    g.font = `600 ${tfs}px "Be Vietnam Pro", Arial, sans-serif`;
-    while (tfs > 14 && g.measureText(tagTxt).width > tagMaxW) { tfs--; g.font = `600 ${tfs}px "Be Vietnam Pro", Arial, sans-serif`; }
-    const pillW = Math.min(maxW * .96, Math.max(320, g.measureText(tagTxt).width + 64));
-    rr(g, tx - pillW / 2, 322, pillW, 48, 24);
-    g.fillStyle = isDarkBg ? 'rgba(255,255,255,.14)' : cAcc; g.fill();
-    g.fillStyle = isDarkBg ? '#ffd872' : '#fff8e2';
-    g.fillText(tagTxt, tx, 355, pillW - 44);
     return canvasTex(c);
   }
   function infoBoardCanvas(title, subtitle, bodyText, badgeText, opts = {}) {

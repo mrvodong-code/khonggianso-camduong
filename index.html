@@ -671,7 +671,7 @@
   <div class="drawer-badge" id="dTierBadge">Không gian văn hóa Hồ Chí Minh</div>
   <p id="dModelName" style="font-weight:700;color:#0b6837;margin-bottom:6px"></p>
   <div class="drawer-specs" id="dUnitSpecs"></div>
-  <h3>Giới thiệu mô hình</h3>
+  <h3 id="dIntroTitle">Giới thiệu mô hình</h3>
   <div class="drawer-paras" id="dIntroParas"></div>
   <div class="drawer-actions">
     <button class="drawer-btn prim" id="dEnter3D" type="button">🏛 Tham quan không gian 3D</button>
@@ -1179,7 +1179,7 @@
     if (t) { t.hidden = false; t.textContent = 'Lỗi khi dựng cảnh: ' + (e.message || 'không rõ') + '. Hãy tải lại trang.'; }
   });
 </script>
-<script src="shared/app-data.js?v=52"></script>
+<script src="shared/app-data.js?v=53"></script>
 <script src="shared/three.min.js"></script>
 <script>
 (() => {
@@ -7520,7 +7520,9 @@ vec3 potGlazeLin = diffuseColor.rgb;
     if (p.buildSite) specs.push(`<div><b>Địa điểm xây dựng:</b> ${p.buildSite}</div>`);
     if (!isSch) specs.push(`<div><b>Loại hình:</b> ${p.category}</div>`);
     $('dUnitSpecs').innerHTML = specs.join('');
-    const paras = (p.introParas && p.introParas.length) ? p.introParas : [p.desc];
+    const paras = ((p.introParas && p.introParas.length) ? p.introParas : [p.desc]).map(t => String(t || '').trim()).filter(Boolean);
+    if ($('dIntroTitle')) $('dIntroTitle').hidden = !paras.length;
+    $('dIntroParas').hidden = !paras.length;
     $('dIntroParas').innerHTML = paras.map(t => `<p>${t}</p>`).join('');
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
     const vc = (p.videos && p.videos.length) ? ` · ${p.videos.length} video tự động phát` : '';

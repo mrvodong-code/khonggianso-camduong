@@ -629,7 +629,7 @@
 
 <div class="fade" id="fade"></div>
 <div class="loading" id="loading">
-  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=51" muted autoplay playsinline preload="auto"></video>
+  <video class="intro-vid" id="introVid" data-src="shared/intro-camduong.webm?v=52" data-mobile-src="shared/intro-camduong-mobile.webm?v=52" muted autoplay playsinline preload="auto"></video>
   <div class="intro-scrim"></div>
   <div class="intro-head">
     <div class="load-eyebrow">Đảng ủy Phường Cam Đường</div>
@@ -644,7 +644,7 @@
   </div>
 </div>
 <script type="text/plain" id="__INTRO_VID"></script>
-<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;window.__introStats={waits:0,stalls:0};window.__introEnded=false;var resolveReady;window.__introReadyPromise=new Promise(function(res){resolveReady=res;});var doneReady=false;var finishReady=function(){if(doneReady)return;doneReady=true;if(resolveReady)resolveReady();};window.__introCancelWait=finishReady;setTimeout(finishReady,1500);var fireEnded=function(){if(window.__introEnded)return;window.__introEnded=true;if(window.__onIntroEnded)window.__onIntroEnded();};var checkBuf=function(){try{if(v.ended||(v.duration&&v.currentTime>=v.duration-0.12)){fireEnded();return;}if(v.currentTime>=0.25&&v.readyState>=3){finishReady();}}catch(e){}};var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});v.addEventListener('timeupdate',checkBuf);v.addEventListener('progress',checkBuf);v.addEventListener('ended',fireEnded,{once:true});v.addEventListener('error',function(){finishReady();fireEnded();},{once:true});v.addEventListener('waiting',function(){window.__introStats.waits++;});v.addEventListener('stalled',function(){window.__introStats.stalls++;});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(v.dataset.src){bootUrl(v.dataset.src);}})();</script>
+<script>(function(){var s=document.getElementById('__INTRO_VID'),v=document.getElementById('introVid');if(!v)return;window.__introStats={waits:0,stalls:0};window.__introEnded=false;var resolveReady;window.__introReadyPromise=new Promise(function(res){resolveReady=res;});var doneReady=false;var finishReady=function(){if(doneReady)return;doneReady=true;if(resolveReady)resolveReady();};window.__introCancelWait=finishReady;setTimeout(finishReady,1500);var fireEnded=function(){if(window.__introEnded)return;window.__introEnded=true;if(window.__onIntroEnded)window.__onIntroEnded();};var checkBuf=function(){try{if(v.ended||(v.duration&&v.currentTime>=v.duration-0.12)){fireEnded();return;}if(v.currentTime>=0.25&&v.readyState>=3){finishReady();}}catch(e){}};var reveal=function(){v.classList.add('ready');try{v.playbackRate=1.0;}catch(e){}};var isMob=/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<768;var chosenSrc=(isMob&&v.dataset.mobileSrc)?v.dataset.mobileSrc:v.dataset.src;var triedDesk=false;v.addEventListener('playing',reveal,{once:true});v.addEventListener('canplay',reveal,{once:true});v.addEventListener('timeupdate',checkBuf);v.addEventListener('progress',checkBuf);v.addEventListener('ended',fireEnded,{once:true});v.addEventListener('error',function(){if(!triedDesk&&isMob&&v.dataset.src&&chosenSrc!==v.dataset.src){triedDesk=true;chosenSrc=v.dataset.src;bootUrl(v.dataset.src);return;}finishReady();fireEnded();});v.addEventListener('waiting',function(){window.__introStats.waits++;});v.addEventListener('stalled',function(){window.__introStats.stalls++;});var raw=s?s.textContent.trim():'';var bootUrl=function(u){if(!u)return;v.src=u;v.muted=true;v.playsInline=true;v.playbackRate=1.0;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(raw&&raw.indexOf('INTRO_VID_B64')<0){var mime=raw.slice(0,4)==='GkXf'?'video/webm':'video/mp4';s.textContent='';fetch('data:'+mime+';base64,'+raw).then(function(r){return r.blob();}).then(function(bl){var u=URL.createObjectURL(bl);v.dataset.blobUrl=u;bootUrl(u);}).catch(function(){bootUrl('data:'+mime+';base64,'+raw);});}else if(chosenSrc){bootUrl(chosenSrc);}})();</script>
 
 <aside class="dir-drawer" id="dirDrawer" aria-label="Danh sách 21 địa điểm tại Phường Cam Đường">
   <div class="dir-head">
@@ -1179,7 +1179,7 @@
     if (t) { t.hidden = false; t.textContent = 'Lỗi khi dựng cảnh: ' + (e.message || 'không rõ') + '. Hãy tải lại trang.'; }
   });
 </script>
-<script src="shared/app-data.js"></script>
+<script src="shared/app-data.js?v=52"></script>
 <script src="shared/three.min.js"></script>
 <script>
 (() => {
@@ -8179,7 +8179,7 @@ vec3 potGlazeLin = diffuseColor.rgb;
       else { $('drawer').classList.add('open'); $('drawerX').focus(); }
     }
     if (mode === 'room' && e.key) {
-      const k = e.key.toLowerCase();
+      const k = (e.key || '').toLowerCase();
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
         roomKeys.add(k); setTour(false);
         if (moveTw) { tweens.splice(tweens.indexOf(moveTw), 1); moveTw = null; }

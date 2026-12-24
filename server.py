@@ -29,6 +29,8 @@ MEDIA_BIN_RE = re.compile(r"^api/media-bin/([0-9a-f]{24})$")
 DATA_URL_HDR_RE = re.compile(r"^data:([a-z0-9.+-]+/[a-z0-9.+-]+);base64,", re.I)
 _MEDIA_CACHE_LOCK = threading.Lock()
 _MEDIA_REFS_MEM = {}
+_MAP_CACHE_LOCK = threading.Lock()
+_MAP_CACHE = None  # tuple (ver_id, raw_bytes, gz_bytes)
 COOKIE_NAME = "cd_sess"
 SESSION_TTL_SEC = 7 * 24 * 3600
 MAX_JSON_BODY = 32 * 1024 * 1024
@@ -306,6 +308,79 @@ def materialize_media_bin(mid: str):
         return bin_path, mime
 
 
+def invalidate_map_cache():
+    global _MAP_CACHE
+    with _MAP_CACHE_LOCK:
+        _MAP_CACHE = None
+
+
+def get_cached_default_map_payload():
+    """Return (raw_bytes, gz_bytes) for default GET /api/map, cached in RAM until POST /api/save."""
+    global _MAP_CACHE
+    with _MAP_CACHE_LOCK:
+        if _MAP_CACHE is not None:
+            return _MAP_CACHE[1], _MAP_CACHE[2]
+    try:
+        con = get_db()
+        try:
+            row = con.execute("SELECT id, body FROM versions ORDER BY id DESC LIMIT 1").fetchone()
+        finally:
+            con.close()
+        if not row:
+            raw = json.dumps({"id": 0, "state": None}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            return raw, None
+        st_obj = json.loads(row[1])
+        if st_obj:
+            st_obj = rewrite_state_to_media_urls(st_obj)
+        raw = json.dumps({"id": row[0], "state": st_obj}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        gz = gzip.compress(raw, compresslevel=5) if len(raw) >= 512 else None
+        with _MAP_CACHE_LOCK:
+            _MAP_CACHE = (row[0], raw, gz)
+        return raw, gz
+    except Exception:
+        raw = json.dumps({"id": 0, "state": None}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        return raw, None
+
+
+def prewarm_media_cache():
+    """Warm /api/map RAM cache and decode latest cd-media refs to disk asynchronously at startup."""
+    try:
+        get_cached_default_map_payload()
+        con = get_db()
+        try:
+            row = con.execute("SELECT body FROM versions ORDER BY id DESC LIMIT 1").fetchone()
+        finally:
+            con.close()
+        if not row or not row[0]:
+            return
+        st_obj = json.loads(row[0])
+        mids = set()
+        def _scan(val):
+            if isinstance(val, str):
+                if val.startswith("cd-media:"):
+                    url = register_media_ref(val)
+                    mids.add(url.rsplit("/", 1)[-1])
+            elif isinstance(val, list):
+                for x in val:
+                    _scan(x)
+            elif isinstance(val, dict):
+                for k, v in val.items():
+                    _scan(k)
+                    _scan(v)
+        _scan(st_obj)
+        warmed = 0
+        for mid in mids:
+            try:
+                p, _ = materialize_media_bin(mid)
+                if p:
+                    warmed += 1
+            except Exception:
+                pass
+        print(f"[VibeHost] Prewarm complete: {warmed}/{len(mids)} media refs ready")
+    except Exception as exc:
+        print(f"[VibeHost] Prewarm skipped: {exc}")
+
+
 def resolve_file(rel_path: str):
     """Serve app code & static assets from APP_DIR (fallback to DATA_DIR/assets if present)."""
     clean = rel_path.lstrip("/")
@@ -332,6 +407,13 @@ def resolve_file(rel_path: str):
 
 class VibeHostHandler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    timeout = 15
+
+    def handle(self):
+        try:
+            super().handle()
+        except (ConnectionResetError, BrokenPipeError, TimeoutError, OSError):
+            pass
 
     def log_message(self, fmt, *args):
         pass
@@ -409,13 +491,35 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         mt, _ = mimetypes.guess_type(str(path))
         return mt or "application/octet-stream"
 
-    def _send_file(self, file_path: pathlib.Path, send_body: bool = True, override_ctype=None, override_cache=None):
+    def _send_file(self, file_path: pathlib.Path, send_body: bool = True, override_ctype=None, override_cache=None, versioned: bool = False):
         st = file_path.stat()
         size = st.st_size
         ctype = override_ctype or self._guess_mime(file_path)
         ext = file_path.suffix.lower()
-        is_no_store = (override_cache is None) and (ext in (".html", ".htm") or file_path.name == "app-data.js")
+        is_app_data = file_path.name == "app-data.js"
+        is_no_store = (override_cache is None) and (ext in (".html", ".htm") or (is_app_data and not versioned))
         is_place_asset = (override_cache is None) and ("places" in file_path.parts)
+        etag = f'W/"{size}-{st.st_mtime_ns}"'
+        if override_cache:
+            cache_ctrl = override_cache
+        elif is_app_data and versioned:
+            cache_ctrl = "public, max-age=2592000, immutable"
+        elif is_no_store:
+            cache_ctrl = "no-cache, no-store, must-revalidate"
+        elif is_place_asset:
+            cache_ctrl = "no-cache, must-revalidate"
+        else:
+            cache_ctrl = "public, max-age=2592000"
+
+        if not is_no_store:
+            inm = self.headers.get("If-None-Match", "")
+            if inm and any(tok.strip() in (etag, "*") for tok in inm.split(",")):
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", cache_ctrl)
+                self._send_security_headers()
+                self.end_headers()
+                return
 
         range_hdr = self.headers.get("Range")
         start = 0
@@ -451,20 +555,18 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
             self.send_header("Content-Length", str(len(gz_payload)))
+            if not is_no_store:
+                self.send_header("ETag", etag)
             self._send_security_headers()
+            self.send_header("Cache-Control", cache_ctrl)
             if is_no_store:
-                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
                 self.send_header("Pragma", "no-cache")
                 self.send_header("Expires", "0")
-            elif is_place_asset:
-                self.send_header("Cache-Control", "no-cache, must-revalidate")
-            else:
-                self.send_header("Cache-Control", "public, max-age=2592000")
             self.end_headers()
             if send_body:
                 try:
                     self.wfile.write(gz_payload)
-                except (BrokenPipeError, ConnectionResetError):
+                except (BrokenPipeError, ConnectionResetError, TimeoutError):
                     pass
             return
 
@@ -473,19 +575,15 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(length))
+        if not is_no_store:
+            self.send_header("ETag", etag)
         self._send_security_headers()
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-        if override_cache:
-            self.send_header("Cache-Control", override_cache)
-        elif is_no_store:
-            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+        self.send_header("Cache-Control", cache_ctrl)
+        if is_no_store:
             self.send_header("Pragma", "no-cache")
             self.send_header("Expires", "0")
-        elif is_place_asset:
-            self.send_header("Cache-Control", "no-cache, must-revalidate")
-        else:
-            self.send_header("Cache-Control", "public, max-age=2592000")
         self.end_headers()
 
         if not send_body or length == 0:
@@ -499,7 +597,7 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
                     break
                 try:
                     self.wfile.write(chunk)
-                except (BrokenPipeError, ConnectionResetError):
+                except (BrokenPipeError, ConnectionResetError, TimeoutError):
                     break
                 rem -= len(chunk)
 
@@ -653,6 +751,7 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
                 return self._send_json(400, {"error": "Thiếu tệp đa phương tiện tham chiếu trên máy chủ."})
             finally:
                 con.close()
+            invalidate_map_cache()
             return self._send_json(200, {"id": new_id})
 
         return self._send_json(404, {"error": "Không tìm thấy API."})
@@ -677,6 +776,25 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         if req_path == "/api/map":
             ver_str = (qs.get("version") or [""])[0]
             want_raw = (qs.get("raw") or [""])[0] == "1"
+            if not ver_str and not want_raw:
+                raw, gz = get_cached_default_map_payload()
+                use_gz = gz is not None and self._accepts_gzip()
+                payload = gz if use_gz else raw
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                if use_gz:
+                    self.send_header("Content-Encoding", "gzip")
+                    self.send_header("Vary", "Accept-Encoding")
+                self.send_header("Content-Length", str(len(payload)))
+                self.send_header("Cache-Control", "no-store")
+                self._send_security_headers()
+                self.end_headers()
+                if send_body:
+                    try:
+                        self.wfile.write(payload)
+                    except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                        pass
+                return
             try:
                 con = get_db()
                 try:
@@ -747,16 +865,19 @@ class VibeHostHandler(http.server.BaseHTTPRequestHandler):
         if not target:
             return self._send_text(404, "Not Found", send_body=send_body)
 
-        self._send_file(target, send_body=send_body)
+        has_ver = bool((qs.get("v") or [""])[0])
+        self._send_file(target, send_body=send_body, versioned=has_ver)
 
 
 class ThreadingHTTP(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 128
 
 
 if __name__ == "__main__":
     init_storage()
-    print(f"[VibeHost] Listening on http://0.0.0.0:{PORT}")
+    threading.Thread(target=prewarm_media_cache, daemon=True).start()
+    print(f"[VibeHost] Listening on http://0.0.0.0:{PORT} (queue=128)")
     with ThreadingHTTP(("0.0.0.0", PORT), VibeHostHandler) as srv:
         srv.serve_forever()
